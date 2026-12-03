@@ -70,7 +70,15 @@ tr.over td{background:rgba(229,72,77,.10)}
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,collection,doc,setDoc,updateDoc,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 // ===== ตั้งค่า =====
-const FIREBASE_CONFIG={apiKey:"YOUR_API_KEY",authDomain:"YOUR_PROJECT.firebaseapp.com",projectId:"YOUR_PROJECT_ID",storageBucket:"YOUR_PROJECT.appspot.com",messagingSenderId:"000000000000",appId:"YOUR_APP_ID"};
+const FIREBASE_CONFIG={
+  apiKey: "AIzaSyDlDGLzIJPxLMRK3GWzqUnxicVKtEialKE",
+  authDomain: "poramin-3a138.firebaseapp.com",
+  projectId: "poramin-3a138",
+  storageBucket: "poramin-3a138.firebasestorage.app",
+  messagingSenderId: "767229002278",
+  appId: "1:767229002278:web:10cce1c0e999e1e652dce7",
+  measurementId: "G-VKXJPQH2X1"
+};
 const MANAGER_PIN="1234";   // รหัสผู้จัดการ
 const OVERSTAY_DAYS=2;      // เตือนเมื่อรถเข้าเกินกี่วัน
 // ==================
@@ -169,15 +177,7 @@ $("csv").onclick=async()=>{
   a.download="visitors_"+loc(Date.now()).slice(0,10)+".xlsx";a.click()};
 
 // ----- Firebase real-time -----
-if(FIREBASE_CONFIG.{
-  apiKey: "AIzaSyDlDGLzIJPxLMRK3GWzqUnxicVKtEialKE",
-  authDomain: "poramin-3a138.firebaseapp.com",
-  projectId: "poramin-3a138",
-  storageBucket: "poramin-3a138.firebasestorage.app",
-  messagingSenderId: "767229002278",
-  appId: "1:767229002278:web:10cce1c0e999e1e652dce7",
-  measurementId: "G-VKXJPQH2X1"
-};
+if(FIREBASE_CONFIG.apiKey==="YOUR_API_KEY"){$("cfg").style.display="block"}
 else try{
   fdb=getFirestore(initializeApp(FIREBASE_CONFIG));col=collection(fdb,"visitors");
   const m1=new Map(),m2=new Map(),sync=(m,s)=>{m.clear();s.forEach(d=>m.set(d.id,{id:d.id,...d.data()}));
