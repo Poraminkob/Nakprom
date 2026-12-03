@@ -10,23 +10,24 @@ body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Sarabun","Noto
 .w{max-width:960px;margin:0 auto;padding:14px}
 h1{font-size:20px;margin:4px 0 12px}
 .tabs{display:flex;gap:8px;margin-bottom:12px}
-.tabs button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit;font-weight:600}
+.tabs button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
 .tabs button.on{background:var(--pr);border-color:var(--pr);color:#fff}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 label{display:block;font-size:13px;color:var(--mu);margin-bottom:3px}
 input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
 .b{padding:10px 16px;border:0;border-radius:8px;background:var(--pr);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.b:disabled{opacity:.55;cursor:default}
 .b.s{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
 .b.sm{padding:5px 10px;font-size:14px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .sc{overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
 th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle}
 th{color:var(--mu);font-weight:600}
-td img{width:56px;height:42px;object-fit:cover;border-radius:6px;cursor:pointer}
+td img{width:56px;height:42px;object-fit:cover;border-radius:6px;cursor:pointer;background:var(--bd)}
 .in{color:var(--wn);font-weight:600}.out{color:var(--ok)}
-#msg{color:var(--mu);font-size:14px;margin-left:6px}
+#msg{color:var(--mu);font-size:14px}
 #pv{max-width:140px;max-height:100px;border-radius:8px;margin-top:8px;display:none}
 .mu{color:var(--mu);font-size:13px}
 .alert{background:#fde8e8;border:1px solid #e5484d;color:#8a1c1f;border-radius:12px;padding:12px;margin-bottom:14px}
@@ -34,20 +35,23 @@ td img{width:56px;height:42px;object-fit:cover;border-radius:6px;cursor:pointer}
 .rs{display:flex;gap:6px}.rs input{min-width:130px;padding:6px}
 .cfg{background:#fff4d6;color:#6b4b00;padding:10px;border-radius:10px;margin-bottom:12px;display:none}
 tr.over td{background:rgba(229,72,77,.10)}
+[hidden]{display:none!important}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:9;padding:12px}
+#ov.on{display:flex}#ov img{max-width:100%;max-height:100%;border-radius:8px}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 </head><body><div class="w">
 <h1>🚗 ลงทะเบียนรถผู้มาติดต่อ</h1>
 <div id="cfg" class="cfg">ยังไม่ได้ตั้งค่า Firebase — แก้ค่า FIREBASE_CONFIG ในไฟล์ index.html ก่อนใช้งาน</div>
 <div id="alert" class="alert" hidden></div>
-<div class="tabs"><button id="t1" class="on">รปภ. บันทึกข้อมูล</button><button id="t2">ผู้จัดการ / รายงาน 🔒</button></div>
+<div class="tabs"><button id="t1" class="on">รปภ. บันทึกข้อมูล</button><button id="t2">ผู้จัดการ / รายงาน</button></div>
 
 <div id="p1">
 <div class="card"><div class="g">
-<div><label>ทะเบียนรถ *</label><input id="plate" placeholder="เช่น กข 1234 กทม."></div>
+<div><label>ทะเบียนรถ *</label><input id="plate" placeholder="เช่น กข 1234 กทม." maxlength="30"></div>
 <div><label>ประเภทรถ</label><select id="type"><option>รถยนต์</option><option>รถจักรยานยนต์</option></select></div>
-<div><label>ยี่ห้อ</label><select id="brand"></select><input id="brand2" placeholder="ระบุยี่ห้อ" style="display:none;margin-top:6px"></div>
-<div><label>สี</label><input id="color" placeholder="เช่น ขาว"></div>
-<div><label>ติดต่อบ้านเลขที่ *</label><input id="house" placeholder="เช่น 99/12"></div>
+<div><label>ยี่ห้อ</label><select id="brand"></select><input id="brand2" placeholder="ระบุยี่ห้อ" maxlength="40" style="display:none;margin-top:6px"></div>
+<div><label>สี</label><input id="color" placeholder="เช่น ขาว" maxlength="30"></div>
+<div><label>ติดต่อบ้านเลขที่ *</label><input id="house" placeholder="เช่น 99/12" maxlength="30"></div>
 <div><label>เวลาเข้า</label><input id="tin" type="datetime-local"></div>
 <div><label>เวลาออก (ถ้ายังไม่ออกให้เว้นว่าง)</label><input id="tout" type="datetime-local"></div>
 <div><label>แนบรูปภาพ</label><input id="photo" type="file" accept="image/*" capture="environment"><img id="pv" alt=""></div>
@@ -66,9 +70,11 @@ tr.over td{background:rgba(229,72,77,.10)}
 <div class="card"><b id="cnt"></b><div class="sc"><table><thead><tr><th>รูป</th><th>ทะเบียน</th><th>ประเภท</th><th>ยี่ห้อ</th><th>สี</th><th>บ้านเลขที่</th><th>เข้า</th><th>ออก</th><th>เหตุผลเข้าเกิน 2 วัน</th></tr></thead><tbody id="all"></tbody></table></div></div>
 </div>
 </div>
+<div id="ov"><img id="ovimg" alt=""></div>
+
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,doc,setDoc,updateDoc,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,doc,getDoc,updateDoc,writeBatch,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 // ===== ตั้งค่า =====
 const FIREBASE_CONFIG={
   apiKey: "AIzaSyDlDGLzIJPxLMRK3GWzqUnxicVKtEialKE",
@@ -76,19 +82,18 @@ const FIREBASE_CONFIG={
   projectId: "poramin-3a138",
   storageBucket: "poramin-3a138.firebasestorage.app",
   messagingSenderId: "767229002278",
-  appId: "1:767229002278:web:10cce1c0e999e1e652dce7",
-  measurementId: "G-VKXJPQH2X1"
+  appId: "1:767229002278:web:10cce1c0e999e1e652dce7"
 };
-const MANAGER_PIN="1234";   // รหัสผู้จัดการ
 const OVERSTAY_DAYS=2;      // เตือนเมื่อรถเข้าเกินกี่วัน
 // ==================
 const $=id=>document.getElementById(id),DAY=864e5,pad=n=>String(n).padStart(2,"0");
 const loc=d=>{d=new Date(d);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes())};
 const fmt=s=>s?new Date(s).toLocaleString("th-TH",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"";
 const setMsg=t=>{$("msg").textContent=t};
-let rows=[],photoData="",fdb=null,col=null;
+let rows=[],photoFull="",photoThumb="",fdb=null,col=null,saving=false;
 const over=r=>!r.timeOut&&Date.now()-new Date(r.timeIn)>OVERSTAY_DAYS*DAY;
 const days=r=>Math.floor((Date.now()-new Date(r.timeIn))/DAY);
+const thumbOf=r=>r.thumb||r.photo||"";
 
 // ----- ยี่ห้อ เรียงจากนิยมมากไปน้อย -----
 const CAR=["Toyota","Isuzu","Honda","Mitsubishi","Nissan","Mazda","Ford","MG","BYD","Suzuki","GWM (Haval/Ora)","Chevrolet","Mercedes-Benz","BMW","Hyundai","Kia","Volvo","Lexus","Subaru","Tesla","Neta","Chery","Changan","Porsche","Audi","Mini","Volkswagen"],
@@ -96,94 +101,140 @@ BIKE=["Honda","Yamaha","Suzuki","GPX","Kawasaki","Vespa","Royal Enfield","Benell
 function setBrands(){const l=$("type").value==="รถยนต์"?CAR:BIKE,s=$("brand");s.textContent="";[""].concat(l,["อื่นๆ"]).forEach(b=>{const o=document.createElement("option");o.value=b;o.textContent=b||"-- เลือกยี่ห้อ --";s.appendChild(o)});$("brand2").style.display="none"}
 $("type").onchange=setBrands;setBrands();
 $("brand").onchange=()=>{$("brand2").style.display=$("brand").value==="อื่นๆ"?"block":"none"};
-function resetForm(){["plate","brand","brand2","color","house","tout","photo"].forEach(i=>$(i).value="");$("brand2").style.display="none";$("tin").value=loc(Date.now());photoData="";$("pv").style.display="none"}
+function resetForm(){["plate","brand","brand2","color","house","tout","photo"].forEach(i=>$(i).value="");$("brand2").style.display="none";$("tin").value=loc(Date.now());photoFull=photoThumb="";$("pv").style.display="none"}
 resetForm();
 
 function tab(n){
-  if(n==2&&sessionStorage.mgr!=="1"){const p=prompt("กรอกรหัสผู้จัดการ");if(p!==MANAGER_PIN){if(p!==null)alert("รหัสไม่ถูกต้อง");return}sessionStorage.mgr="1"}
-  $("p1").hidden=n!=1;$("p2").hidden=n!=2;$("t1").className=n==1?"on":"";$("t2").className=n==2?"on":""}
+  $("p1").hidden=n!=1;$("p2").hidden=n!=2;$("t1").className=n==1?"on":"";$("t2").className=n==2?"on":"";
+  if(n==2)renderAll()}
 $("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);
 
+// ----- รูปภาพ: เก็บรูปเต็มแยก collection, รูปย่อเก็บในรายการ (ทำให้โหลดเร็ว) -----
+function shrink(img,max,q){const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q)}
 $("photo").onchange=e=>{
   const f=e.target.files[0];if(!f)return;
-  const img=new Image();img.onload=()=>{
-    const s=Math.min(1,720/Math.max(img.width,img.height)),c=document.createElement("canvas");
-    c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-    photoData=c.toDataURL("image/jpeg",.6);$("pv").src=photoData;$("pv").style.display="block"};
-  img.src=URL.createObjectURL(f)};
+  const u=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{photoFull=shrink(img,720,.6);photoThumb=shrink(img,120,.5);$("pv").src=photoThumb;$("pv").style.display="block";URL.revokeObjectURL(u)};
+  img.onerror=()=>{setMsg("อ่านรูปภาพไม่ได้ ลองถ่ายใหม่");URL.revokeObjectURL(u)};
+  img.src=u};
 
+const fullCache=new Map();
+async function getFull(r){
+  if(fullCache.has(r.id))return fullCache.get(r.id);
+  let d="";
+  if(r.hasPhoto){try{const s=await getDoc(doc(fdb,"photos",r.id));if(s.exists())d=s.data().data||""}catch(e){}}
+  else d=r.photo||"";
+  if(d)fullCache.set(r.id,d);return d}
+async function showPhoto(r){
+  const t=thumbOf(r);if(!t)return;
+  $("ovimg").src=t;$("ov").classList.add("on");
+  const f=await getFull(r);if(f&&$("ov").classList.contains("on"))$("ovimg").src=f}
+$("ov").onclick=()=>{$("ov").classList.remove("on");$("ovimg").removeAttribute("src")};
+
+// ----- บันทึกข้อมูล -----
 $("save").onclick=async()=>{
+  if(saving)return;
   const plate=$("plate").value.trim(),house=$("house").value.trim();
   if(!plate||!house){setMsg("กรุณากรอกทะเบียนรถและบ้านเลขที่");return}
   if(!col){setMsg("ยังเชื่อมต่อ Firebase ไม่ได้");return}
-  const iso=v=>v?new Date(v).toISOString():"";
+  const tin=$("tin").value?new Date($("tin").value):new Date(),tout=$("tout").value?new Date($("tout").value):null;
+  if(tout&&tout<tin){setMsg("เวลาออกต้องไม่ก่อนเวลาเข้า");return}
+  if(!tout&&rows.some(r=>!r.timeOut&&r.plate===plate)&&!confirm("ทะเบียน "+plate+" ยังไม่ได้บันทึกออก บันทึกซ้ำหรือไม่?"))return;
   const id="v"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  saving=true;$("save").disabled=true;setMsg("กำลังบันทึก...");
   try{
-    await setDoc(doc(col,id),{plate,type:$("type").value,brand:$("brand").value==="อื่นๆ"?$("brand2").value.trim():$("brand").value,
-      color:$("color").value.trim(),house,timeIn:iso($("tin").value)||new Date().toISOString(),timeOut:iso($("tout").value),
-      photo:photoData,overstayReason:"",createdAt:Date.now()});
-    resetForm();setMsg("✓ บันทึกแล้ว")}catch(e){setMsg("บันทึกไม่สำเร็จ: "+(e.message||e))}};
+    const b=writeBatch(fdb);
+    b.set(doc(col,id),{plate,type:$("type").value,brand:$("brand").value==="อื่นๆ"?$("brand2").value.trim():$("brand").value,
+      color:$("color").value.trim(),house,timeIn:tin.toISOString(),timeOut:tout?tout.toISOString():"",
+      hasPhoto:!!photoFull,thumb:photoThumb,overstayReason:"",createdAt:Date.now()});
+    if(photoFull)b.set(doc(fdb,"photos",id),{data:photoFull});
+    await b.commit();
+    resetForm();setMsg("✓ บันทึกแล้ว");setTimeout(()=>{if($("msg").textContent==="✓ บันทึกแล้ว")setMsg("")},3000)
+  }catch(e){setMsg("บันทึกไม่สำเร็จ: "+(e.code==="permission-denied"?"ไม่มีสิทธิ์ (ตรวจสอบ Rules ใน Firebase)":(e.message||e)))}
+  finally{saving=false;$("save").disabled=false}};
 
+// ----- แสดงผล -----
 function td(tr,t,cls){const c=document.createElement("td");c.textContent=t;if(cls)c.className=cls;tr.appendChild(c);return c}
-function render(){
-  if(document.activeElement&&$("open").contains(document.activeElement))return; // กำลังพิมพ์เหตุผลอยู่
-  // แจ้งเตือนรถเข้าเกินกำหนด
+const typing=()=>{const a=document.activeElement;return a&&a.tagName==="INPUT"&&$("open").contains(a)};
+function render(){renderAlert();if(!typing())renderOpen();if(!$("p2").hidden)renderAll()}
+function renderAlert(){
   const ov=rows.filter(over),al=$("alert");al.textContent="";al.hidden=!ov.length;
   document.title=(ov.length?"("+ov.length+") ":"")+"ระบบลงทะเบียนรถผู้มาติดต่อ";
-  if(ov.length){const b=document.createElement("b");b.textContent="⚠ มีรถเข้าเกิน "+OVERSTAY_DAYS+" วัน "+ov.length+" คัน";al.appendChild(b);
-    ov.forEach(r=>{const d=document.createElement("div");d.textContent="• "+r.plate+" — บ้าน "+r.house+" (เข้ามาแล้ว "+days(r)+" วัน)"+(r.overstayReason?" · เหตุผล: "+r.overstayReason:" · ยังไม่ระบุเหตุผล");al.appendChild(d)})}
-  const op=$("open");op.textContent="";
+  if(!ov.length)return;
+  const b=document.createElement("b");b.textContent="⚠ มีรถเข้าเกิน "+OVERSTAY_DAYS+" วัน "+ov.length+" คัน";al.appendChild(b);
+  ov.forEach(r=>{const d=document.createElement("div");d.textContent="• "+r.plate+" — บ้าน "+r.house+" (เข้ามาแล้ว "+days(r)+" วัน)"+(r.overstayReason?" · เหตุผล: "+r.overstayReason:" · ยังไม่ระบุเหตุผล");al.appendChild(d)})}
+function renderOpen(){
+  const op=$("open"),frag=document.createDocumentFragment();
   rows.filter(r=>!r.timeOut).forEach(r=>{
     const tr=document.createElement("tr");if(over(r))tr.className="over";
     td(tr,r.plate,"in");td(tr,[r.type,r.brand,r.color].filter(Boolean).join(" "));td(tr,r.house);td(tr,fmt(r.timeIn)+(over(r)?" ("+days(r)+" วัน)":""));
     const rc=document.createElement("td");
-    if(over(r)){const w=document.createElement("div");w.className="rs";const i=document.createElement("input");i.placeholder="ระบุเหตุผล";i.value=r.overstayReason||"";
+    if(over(r)){const w=document.createElement("div");w.className="rs";const i=document.createElement("input");i.placeholder="ระบุเหตุผล";i.maxLength=200;i.value=r.overstayReason||"";
       const sb=document.createElement("button");sb.className="b sm";sb.textContent="บันทึก";
-      sb.onclick=async()=>{try{await updateDoc(doc(col,r.id),{overstayReason:i.value.trim()});sb.textContent="✓"}catch(e){alert("บันทึกไม่สำเร็จ")}};
+      sb.onclick=async()=>{sb.disabled=true;try{await updateDoc(doc(col,r.id),{overstayReason:i.value.trim()});sb.textContent="✓"}catch(e){alert("บันทึกไม่สำเร็จ")}sb.disabled=false};
       w.append(i,sb);rc.appendChild(w)}
     tr.appendChild(rc);
     const c=document.createElement("td"),b=document.createElement("button");b.className="b sm";b.textContent="บันทึกออก";
-    b.onclick=()=>updateDoc(doc(col,r.id),{timeOut:new Date().toISOString()});c.appendChild(b);tr.appendChild(c);op.appendChild(tr)});
-  if(!op.children.length){const tr=document.createElement("tr");td(tr,"ไม่มีรถค้างอยู่");op.appendChild(tr)}
-  const list=filtered(),at=$("all");at.textContent="";
+    b.onclick=async()=>{b.disabled=true;b.textContent="...";
+      try{await updateDoc(doc(col,r.id),{timeOut:new Date().toISOString()})}
+      catch(e){alert("บันทึกออกไม่สำเร็จ ลองใหม่อีกครั้ง");b.disabled=false;b.textContent="บันทึกออก"}};
+    c.appendChild(b);tr.appendChild(c);frag.appendChild(tr)});
+  if(!frag.children.length){const tr=document.createElement("tr");td(tr,"ไม่มีรถค้างอยู่");frag.appendChild(tr)}
+  op.textContent="";op.appendChild(frag)}
+function renderAll(){
+  const list=filtered(),at=$("all"),frag=document.createDocumentFragment();
   $("cnt").textContent="พบ "+list.length+" รายการ";
   list.forEach(r=>{
     const tr=document.createElement("tr"),c=document.createElement("td");if(over(r))tr.className="over";
-    if(r.photo){const i=document.createElement("img");i.src=r.photo;i.onclick=()=>{const w=window.open();if(w)w.document.write('<img style="max-width:100%" src="'+r.photo+'">')};c.appendChild(i)}
+    const t=thumbOf(r);if(t){const i=document.createElement("img");i.loading="lazy";i.decoding="async";i.src=t;i.onclick=()=>showPhoto(r);c.appendChild(i)}
     tr.appendChild(c);td(tr,r.plate);td(tr,r.type||"รถยนต์");td(tr,r.brand||"-");td(tr,r.color||"-");td(tr,r.house);td(tr,fmt(r.timeIn));
-    td(tr,r.timeOut?fmt(r.timeOut):"ยังไม่ออก",r.timeOut?"out":"in");td(tr,r.overstayReason||"");at.appendChild(tr)})}
-$("open").addEventListener("focusout",()=>setTimeout(render,200));
+    td(tr,r.timeOut?fmt(r.timeOut):"ยังไม่ออก",r.timeOut?"out":"in");td(tr,r.overstayReason||"");frag.appendChild(tr)});
+  at.textContent="";at.appendChild(frag)}
+$("open").addEventListener("focusout",()=>setTimeout(()=>{if(!typing())renderOpen()},250));
 function filtered(){
   const f=$("from").value?new Date($("from").value+"T00:00").getTime():0,t=$("to").value?new Date($("to").value+"T23:59:59").getTime():Infinity,q=$("q").value.trim().toLowerCase();
   return rows.filter(r=>{const x=new Date(r.timeIn).getTime();return x>=f&&x<=t&&(!q||(r.plate+" "+r.house).toLowerCase().includes(q))})}
-function week(){$("from").value=loc(Date.now()-6*DAY).slice(0,10);$("to").value=loc(Date.now()).slice(0,10);render()}
-$("wk").onclick=week;["from","to","q"].forEach(i=>$(i).oninput=render);
+function week(){$("from").value=loc(Date.now()-6*DAY).slice(0,10);$("to").value=loc(Date.now()).slice(0,10);if(!$("p2").hidden)renderAll()}
+$("wk").onclick=week;["from","to","q"].forEach(i=>$(i).oninput=()=>renderAll());
 
 // ----- ดาวน์โหลด Excel พร้อมรูปภาพ -----
+let exporting=false;
 $("csv").onclick=async()=>{
+  if(exporting)return;
   const list=filtered().slice().sort((a,b)=>a.createdAt-b.createdAt);if(!list.length){alert("ไม่มีข้อมูลในช่วงที่เลือก");return}
-  if(!window.ExcelJS){alert("โหลดตัวสร้างไฟล์ Excel ไม่ได้ กรุณาเช็กอินเทอร์เน็ต");return}
-  const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("ผู้มาติดต่อ");
-  ws.columns=[["รูปภาพ",14],["ลำดับ",7],["ทะเบียนรถ",16],["ประเภท",14],["ยี่ห้อ",16],["สี",10],["บ้านเลขที่",12],["เวลาเข้า",18],["เวลาออก",18],["เหตุผลเข้าเกิน "+OVERSTAY_DAYS+" วัน",30]].map(([header,width])=>({header,width}));
-  ws.getRow(1).font={bold:true};ws.getRow(1).alignment={vertical:"middle"};
-  list.forEach((r,i)=>{
-    const row=ws.addRow(["",i+1,r.plate,r.type||"รถยนต์",r.brand||"",r.color||"",r.house,r.timeIn?loc(r.timeIn).replace("T"," "):"",r.timeOut?loc(r.timeOut).replace("T"," "):"ยังไม่ออก",r.overstayReason||""]);
-    row.alignment={vertical:"middle"};
-    if(r.photo&&r.photo.startsWith("data:")){row.height=60;
-      const id=wb.addImage({base64:r.photo,extension:"jpeg"});
-      ws.addImage(id,{tl:{col:0.1,row:i+1.1},ext:{width:90,height:75}});row.height=60}});
-  const buf=await wb.xlsx.writeBuffer(),a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
-  a.download="visitors_"+loc(Date.now()).slice(0,10)+".xlsx";a.click()};
+  if(!window.ExcelJS){alert("โหลดตัวสร้างไฟล์ Excel ไม่ได้ กรุณาเช็กอินเทอร์เน็ตแล้วรีเฟรช");return}
+  exporting=true;const btn=$("csv"),old=btn.textContent;btn.disabled=true;
+  try{
+    const fulls=[];
+    for(let i=0;i<list.length;i+=8){btn.textContent="กำลังโหลดรูป "+Math.min(i+8,list.length)+"/"+list.length;
+      fulls.push(...await Promise.all(list.slice(i,i+8).map(getFull)))}
+    btn.textContent="กำลังสร้างไฟล์...";
+    const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("ผู้มาติดต่อ");
+    ws.columns=[["รูปภาพ",14],["ลำดับ",7],["ทะเบียนรถ",16],["ประเภท",14],["ยี่ห้อ",16],["สี",10],["บ้านเลขที่",12],["เวลาเข้า",18],["เวลาออก",18],["เหตุผลเข้าเกิน "+OVERSTAY_DAYS+" วัน",30]].map(([header,width])=>({header,width}));
+    ws.getRow(1).font={bold:true};
+    list.forEach((r,i)=>{
+      const row=ws.addRow(["",i+1,r.plate,r.type||"รถยนต์",r.brand||"",r.color||"",r.house,r.timeIn?loc(r.timeIn).replace("T"," "):"",r.timeOut?loc(r.timeOut).replace("T"," "):"ยังไม่ออก",r.overstayReason||""]);
+      row.alignment={vertical:"middle"};
+      if(fulls[i]&&fulls[i].startsWith("data:image")){row.height=60;
+        const id=wb.addImage({base64:fulls[i],extension:"jpeg"});
+        ws.addImage(id,{tl:{col:0.1,row:i+1.1},ext:{width:90,height:75}})}});
+    const buf=await wb.xlsx.writeBuffer(),a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+    a.download="visitors_"+loc(Date.now()).slice(0,10)+".xlsx";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+  }catch(e){alert("สร้างไฟล์ไม่สำเร็จ: "+(e.message||e))}
+  finally{exporting=false;btn.disabled=false;btn.textContent=old}};
 
-// ----- Firebase real-time -----
+// ----- Firebase real-time (ไม่ต้องล็อกอิน) -----
 if(FIREBASE_CONFIG.apiKey==="YOUR_API_KEY"){$("cfg").style.display="block"}
 else try{
-  fdb=getFirestore(initializeApp(FIREBASE_CONFIG));col=collection(fdb,"visitors");
-  const m1=new Map(),m2=new Map(),sync=(m,s)=>{m.clear();s.forEach(d=>m.set(d.id,{id:d.id,...d.data()}));
-    rows=[...new Map([...m1,...m2]).values()].sort((a,b)=>b.createdAt-a.createdAt);render()},er=e=>setMsg("เชื่อมต่อไม่ได้: "+e.message);
-  onSnapshot(query(col,where("createdAt",">=",Date.now()-7*DAY)),s=>sync(m1,s),er);  // 7 วันล่าสุด
-  onSnapshot(query(col,where("timeOut","==","")),s=>sync(m2,s),er);                    // รถที่ยังไม่ออก (รวมที่ค้างเกิน 7 วัน)
+  const app=initializeApp(FIREBASE_CONFIG);fdb=getFirestore(app);col=collection(fdb,"visitors");
+  const m1=new Map(),m2=new Map();
+  const sync=(m,s)=>{m.clear();s.forEach(d=>m.set(d.id,{id:d.id,...d.data()}));
+    rows=[...new Map([...m1,...m2]).values()].sort((a,b)=>b.createdAt-a.createdAt);render()};
+  const er=e=>setMsg("เชื่อมต่อไม่ได้: "+(e.code==="permission-denied"?"ไม่มีสิทธิ์อ่านข้อมูล (ตรวจสอบ Rules)":e.message));
+  onSnapshot(query(col,where("timeOut","==","")),s=>sync(m2,s),er);
+  onSnapshot(query(col,where("createdAt",">=",Date.now()-8*DAY)),s=>sync(m1,s),er);
 }catch(e){setMsg("ตั้งค่า Firebase ไม่ถูกต้อง")}
 setInterval(render,60000);week();
 </script></body></html>
