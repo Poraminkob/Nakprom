@@ -36,14 +36,15 @@ td img{width:56px;height:42px;object-fit:cover;border-radius:6px;cursor:pointer;
 .cfg{background:#fff4d6;color:#6b4b00;padding:10px;border-radius:10px;margin-bottom:12px;display:none}
 tr.over td{background:rgba(229,72,77,.10)}
 [hidden]{display:none!important}
-#ov{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:9;padding:12px}
-#ov.on{display:flex}#ov img{max-width:100%;max-height:100%;border-radius:8px}
+#ov,#pinModal{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:9;padding:12px}
+#ov.on,#pinModal.on{display:flex}#ov img{max-width:100%;max-height:100%;border-radius:8px}
+.pbox{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;width:100%;max-width:340px}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 </head><body><div class="w">
 <h1>🚗 ลงทะเบียนรถผู้มาติดต่อ</h1>
 <div id="cfg" class="cfg">ยังไม่ได้ตั้งค่า Firebase — แก้ค่า FIREBASE_CONFIG ในไฟล์ index.html ก่อนใช้งาน</div>
 <div id="alert" class="alert" hidden></div>
-<div class="tabs"><button id="t1" class="on">รปภ. บันทึกข้อมูล</button><button id="t2">ผู้จัดการ / รายงาน</button></div>
+<div class="tabs"><button id="t1" class="on">รปภ. บันทึกข้อมูล</button><button id="t2">ผู้จัดการ / รายงาน 🔒</button></div>
 
 <div id="p1">
 <div class="card"><div class="g">
@@ -70,7 +71,23 @@ tr.over td{background:rgba(229,72,77,.10)}
 <div class="card"><b id="cnt"></b><div class="sc"><table><thead><tr><th>รูป</th><th>ทะเบียน</th><th>ประเภท</th><th>ยี่ห้อ</th><th>สี</th><th>บ้านเลขที่</th><th>เข้า</th><th>ออก</th><th>เหตุผลเข้าเกิน 2 วัน</th></tr></thead><tbody id="all"></tbody></table></div></div>
 </div>
 </div>
+
 <div id="ov"><img id="ovimg" alt=""></div>
+
+<div id="pinModal">
+  <div class="pbox">
+    <b>🔒 ยืนยันรหัสผ่านผู้จัดการ</b>
+    <div style="margin-top:10px">
+      <label>รหัสผ่าน</label>
+      <input id="pinIn" type="password" placeholder="กรอกรหัสผ่าน">
+    </div>
+    <div id="pinErr" class="mu" style="color:#e5484d;margin-top:6px"></div>
+    <div class="row">
+      <button class="b" id="pinOk">ตกลง</button>
+      <button class="b s" id="pinCancel">ยกเลิก</button>
+    </div>
+  </div>
+</div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -85,12 +102,13 @@ const FIREBASE_CONFIG={
   appId: "1:767229002278:web:10cce1c0e999e1e652dce7"
 };
 const OVERSTAY_DAYS=2;      // เตือนเมื่อรถเข้าเกินกี่วัน
+const MANAGER_PIN="CR006121"; // รหัสผ่านหน้าผู้จัดการ
 // ==================
 const $=id=>document.getElementById(id),DAY=864e5,pad=n=>String(n).padStart(2,"0");
 const loc=d=>{d=new Date(d);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes())};
 const fmt=s=>s?new Date(s).toLocaleString("th-TH",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"";
 const setMsg=t=>{$("msg").textContent=t};
-let rows=[],photoFull="",photoThumb="",fdb=null,col=null,saving=false;
+let rows=[],photoFull="",photoThumb="",fdb=null,col=null,saving=false,unlocked=false;
 const over=r=>!r.timeOut&&Date.now()-new Date(r.timeIn)>OVERSTAY_DAYS*DAY;
 const days=r=>Math.floor((Date.now()-new Date(r.timeIn))/DAY);
 const thumbOf=r=>r.thumb||r.photo||"";
@@ -104,10 +122,23 @@ $("brand").onchange=()=>{$("brand2").style.display=$("brand").value==="อื่
 function resetForm(){["plate","brand","brand2","color","house","tout","photo"].forEach(i=>$(i).value="");$("brand2").style.display="none";$("tin").value=loc(Date.now());photoFull=photoThumb="";$("pv").style.display="none"}
 resetForm();
 
-function tab(n){
+function openTab(n){
   $("p1").hidden=n!=1;$("p2").hidden=n!=2;$("t1").className=n==1?"on":"";$("t2").className=n==2?"on":"";
   if(n==2)renderAll()}
+function tab(n){
+  if(n==2&&!unlocked){
+    $("pinIn").value="";$("pinErr").textContent="";$("pinModal").classList.add("on");
+    setTimeout(()=>$("pinIn").focus(),50);return}
+  openTab(n)}
 $("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);
+
+function checkPin(){
+  if($("pinIn").value.trim()===MANAGER_PIN){
+    unlocked=true;$("pinModal").classList.remove("on");$("pinIn").value="";openTab(2);
+  }else{$("pinErr").textContent="รหัสผ่านไม่ถูกต้อง";$("pinIn").select()}}
+$("pinOk").onclick=checkPin;
+$("pinCancel").onclick=()=>{$("pinModal").classList.remove("on");$("pinIn").value=""};
+$("pinIn").onkeydown=e=>{if(e.key==="Enter")checkPin();if(e.key==="Escape")$("pinCancel").click()};
 
 // ----- รูปภาพ: เก็บรูปเต็มแยก collection, รูปย่อเก็บในรายการ (ทำให้โหลดเร็ว) -----
 function shrink(img,max,q){const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");
