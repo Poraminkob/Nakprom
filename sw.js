@@ -1,5 +1,5 @@
 // Service worker: ทำให้เปิดแอปได้เร็วและเปิดหน้าแอปได้แม้ไม่มีเน็ต (ข้อมูล/การบันทึกต้องใช้อินเทอร์เน็ต)
-const V = "visitor-v1";
+const V = "visitor-v2";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 const CDN = ["cdnjs.cloudflare.com", "www.gstatic.com"];
 
@@ -25,5 +25,13 @@ self.addEventListener("fetch", e => {
   e.respondWith(caches.match(req).then(hit => {
     const net = fetch(req).then(r => { if (r && (r.ok || r.type === "opaque")) { const c = r.clone(); caches.open(V).then(x => x.put(req, c)); } return r; }).catch(() => hit);
     return hit || net;
+  }));
+});
+
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+    for (const c of list) if ("focus" in c) return c.focus();
+    return self.clients.openWindow("./");
   }));
 });
