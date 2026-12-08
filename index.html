@@ -42,10 +42,14 @@ input:focus,select:focus{border-color:var(--pr);box-shadow:0 0 0 3px rgba(79,70,
 #save{min-width:160px}
 #msg{color:var(--mu);font-size:14px}
 .hp{display:flex;align-items:stretch}.hp span{display:flex;align-items:center;padding:0 14px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-weight:700;font-size:18px;border-radius:12px 0 0 12px;flex:none}.hp input{border-radius:0 12px 12px 0;min-width:0}
-.cam{width:100%;min-height:96px;border:2px dashed var(--pr);border-radius:16px;background:rgba(79,70,229,.06);color:var(--pr);font:inherit;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px}
-.cam .ci{font-size:38px;line-height:1}
-.pvbox{display:flex;align-items:center;gap:10px;margin-top:8px}
-#pv{width:88px;height:66px;object-fit:cover;border-radius:10px;border:1px solid var(--bd)}
+.cam{width:100%;min-height:110px;border:2px dashed var(--pr);border-radius:16px;background:rgba(79,70,229,.06);color:var(--pr);font:inherit;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:14px}
+.cam .ci{font-size:40px;line-height:1}
+.pvbox{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+#pv{width:96px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--bd)}
+.aibadge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;font-size:13.5px;font-weight:600;background:rgba(79,70,229,.1);color:var(--pr);margin-top:8px}
+.aibadge.ok{background:var(--okbg);color:var(--ok)}
+.aibadge.err{background:var(--badbg);color:var(--bad)}
+.sec-lbl{font-size:13px;font-weight:700;color:var(--pr);margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--bd)}
 .sc{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{border-collapse:collapse;width:100%;font-size:14.5px}
 th,td{padding:10px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle}
@@ -82,7 +86,7 @@ tr.over td{background:var(--badbg)}
 }
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 </head><body><div class="w">
-<div class="hd"><div class="ic">🚗</div><div><h1>ลงทะเบียนรถผู้มาติดต่อ</h1><p>บันทึกรถเข้า–ออกของผู้มาติดต่อภายในหมู่บ้าน</p></div><div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="b s sm" id="bell" hidden>🔔 เปิดแจ้งเตือน</button><button class="b s sm" id="inst" hidden>📲 ติดตั้งแอป</button></div></div>
+<div class="hd"><div class="ic">🚗</div><div><h1>ลงทะเบียนรถผู้มาติดต่อ</h1><p>ถ่ายรูปรถ ระบบอ่านทะเบียน–รุ่น–สีอัตโนมัติ</p></div><div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="b s sm" id="bell" hidden>🔔 เปิดแจ้งเตือน</button><button class="b s sm" id="inst" hidden>📲 ติดตั้งแอป</button></div></div>
 <div id="toast" hidden></div>
 <div id="off" class="cfg">📴 ไม่มีอินเทอร์เน็ต — ดูข้อมูลล่าสุดได้ แต่บันทึกไม่ได้จนกว่าจะเชื่อมต่อ</div>
 <div id="cfg" class="cfg">ยังไม่ได้ตั้งค่า Firebase — แก้ค่า FIREBASE_CONFIG ในไฟล์ index.html ก่อนใช้งาน</div>
@@ -90,20 +94,37 @@ tr.over td{background:var(--badbg)}
 <div class="tabs"><button id="t1" class="on">📝 รปภ. บันทึกข้อมูล</button><button id="t2">📊 ผู้จัดการ / รายงาน 🔒</button></div>
 
 <div id="p1">
-<div class="card"><h2>บันทึกรถเข้า</h2><div class="g">
-<div><label>ทะเบียนรถ *</label><input id="plate" placeholder="เช่น กข 1234 กทม." maxlength="30" autocomplete="off"></div>
-<div><label>ประเภทรถ</label><select id="type"><option>รถยนต์</option><option>รถจักรยานยนต์</option></select></div>
-<div><label>ยี่ห้อ</label><select id="brand"></select><input id="brand2" placeholder="ระบุยี่ห้อ" maxlength="40" style="display:none;margin-top:6px"></div>
-<div><label>สี</label><input id="color" placeholder="เช่น ขาว" maxlength="30" autocomplete="off"></div>
-<div><label>ติดต่อบ้านเลขที่ * (กรอกเฉพาะเลขท้าย)</label><div class="hp"><span>429/</span><input id="house" placeholder="เช่น 12" maxlength="20" autocomplete="off"></div></div>
-<div><label>มาติดต่อเรื่อง</label><select id="purpose"><option value="">-- เลือกเรื่องที่มาติดต่อ --</option><option>ส่งอาหาร</option><option>ช่างเข้าทำงาน</option><option>ญาติลูกบ้าน</option><option>ไรเดอร์รับลูกบ้าน</option><option>ติดต่อนิติ</option><option>อื่นๆ</option></select><input id="purpose2" placeholder="ระบุเรื่องที่มาติดต่อ" maxlength="100" style="display:none;margin-top:6px"></div>
-<div><label>เวลาเข้า</label><input id="tin" type="datetime-local"></div>
-<div><label>เวลาออก (ถ้ายังไม่ออกให้เว้นว่าง)</label><input id="tout" type="datetime-local"></div>
-<div><label>รูปภาพ</label>
-  <button type="button" class="cam" id="camBtn"><span class="ci">📷</span><span id="camTx">ถ่ายรูป / แนบรูปภาพ</span></button>
+<div class="card"><h2>บันทึกรถเข้า</h2>
+
+<div>
+  <label>1. ถ่ายรูปรถ (ให้เห็นป้ายทะเบียนและตัวรถชัดเจน)</label>
+  <button type="button" class="cam" id="camBtn"><span class="ci">📷</span><span id="camTx">กดถ่ายรูป / แนบรูปภาพรถ</span></button>
   <input id="photo" type="file" accept="image/*" capture="environment" hidden>
-  <div class="pvbox" id="pvbox" hidden><img id="pv" alt=""><button type="button" class="b s sm" id="pvx">ลบรูป</button></div></div>
+  <div class="pvbox" id="pvbox" hidden>
+    <img id="pv" alt="">
+    <button type="button" class="b s sm" id="reScan">✨ อ่านข้อมูลใหม่</button>
+    <button type="button" class="b s sm" id="pvx">ลบรูป</button>
+  </div>
+  <div id="aiStatus" class="aibadge" hidden></div>
 </div>
+
+<div class="sec-lbl">2. กรอกข้อมูลผู้ติดต่อ (รปภ. กรอกเฉพาะส่วนนี้)</div>
+<div class="g">
+  <div><label>ติดต่อบ้านเลขที่ * (กรอกเฉพาะเลขท้าย)</label><div class="hp"><span>429/</span><input id="house" placeholder="เช่น 12" maxlength="20" autocomplete="off"></div></div>
+  <div><label>มาติดต่อเรื่อง *</label><select id="purpose"><option value="">-- เลือกเรื่องที่มาติดต่อ --</option><option>ส่งอาหาร</option><option>ช่างเข้าทำงาน</option><option>ญาติลูกบ้าน</option><option>ไรเดอร์รับลูกบ้าน</option><option>ติดต่อนิติ</option><option>อื่นๆ</option></select><input id="purpose2" placeholder="ระบุเรื่องที่มาติดต่อ" maxlength="100" style="display:none;margin-top:6px"></div>
+</div>
+
+<div class="sec-lbl">3. ข้อมูลรถ (ระบบอ่านจากรูปภาพให้อัตโนมัติ — แก้ไขได้)</div>
+<div class="g">
+  <div><label>ทะเบียนรถ *</label><input id="plate" placeholder="เช่น กข 1234 กทม." maxlength="30" autocomplete="off"></div>
+  <div><label>ประเภทรถ</label><select id="type"><option>รถยนต์</option><option>รถจักรยานยนต์</option></select></div>
+  <div><label>ยี่ห้อ</label><select id="brand"></select><input id="brand2" placeholder="ระบุยี่ห้อ" maxlength="40" style="display:none;margin-top:6px"></div>
+  <div><label>รุ่นรถ</label><input id="model" placeholder="เช่น Yaris, Civic, Wave" maxlength="40" autocomplete="off"></div>
+  <div><label>สี</label><input id="color" placeholder="เช่น ขาว, ดำ, บรอนซ์เงิน" maxlength="30" autocomplete="off"></div>
+  <div><label>เวลาเข้า</label><input id="tin" type="datetime-local"></div>
+  <div><label>เวลาออก (ถ้ายังไม่ออกให้เว้นว่าง)</label><input id="tout" type="datetime-local"></div>
+</div>
+
 <div class="row"><button class="b" id="save">💾 บันทึก</button><span id="msg"></span></div></div>
 <div class="card"><h2>รถที่ยังไม่ออก <span id="openCnt" class="pill wn"></span></h2><div class="sc"><table class="rt"><thead><tr><th>บันทึกออก</th><th>ทะเบียน</th><th>รถ</th><th>บ้านเลขที่</th><th>เรื่องที่มา</th><th>เข้า</th><th>เหตุผลที่เข้าเกิน 2 วัน</th></tr></thead><tbody id="open"></tbody></table></div></div>
 </div>
@@ -115,7 +136,7 @@ tr.over td{background:var(--badbg)}
 <div><label>ค้นหา (ทะเบียน/บ้านเลขที่/เรื่อง)</label><input id="q" autocomplete="off"></div></div>
 <div class="row"><button class="b" id="csv">⬇ ดาวน์โหลด Excel + รูปภาพ</button><button class="b s" id="wk">7 วันล่าสุด</button></div>
 <div class="mu" style="margin-top:8px">ข้อมูลย้อนหลังได้ 7 วัน · ไฟล์ Excel (.xlsx) มีรูปภาพฝังอยู่ในแต่ละแถว</div></div>
-<div class="card"><h2 id="cnt"></h2><div class="sc"><table class="rt"><thead><tr><th>รูป</th><th>ทะเบียน</th><th>ประเภท</th><th>ยี่ห้อ</th><th>สี</th><th>บ้านเลขที่</th><th>เรื่องที่มา</th><th>เข้า</th><th>ออก</th><th>เหตุผลเข้าเกิน 2 วัน</th></tr></thead><tbody id="all"></tbody></table></div></div>
+<div class="card"><h2 id="cnt"></h2><div class="sc"><table class="rt"><thead><tr><th>รูป</th><th>ทะเบียน</th><th>ประเภท</th><th>ยี่ห้อ</th><th>รุ่น</th><th>สี</th><th>บ้านเลขที่</th><th>เรื่องที่มา</th><th>เข้า</th><th>ออก</th><th>เหตุผลเข้าเกิน 2 วัน</th></tr></thead><tbody id="all"></tbody></table></div></div>
 </div>
 </div>
 
@@ -142,6 +163,7 @@ const FIREBASE_CONFIG={
   messagingSenderId: "767229002278",
   appId: "1:767229002278:web:10cce1c0e999e1e652dce7"
 };
+const OCR_WORKER_URL="https://visitor-ai-ocr.poramint30442.workers.dev";
 const OVERSTAY_DAYS=2;      // เตือนเมื่อรถเข้าเกินกี่วัน
 const MANAGER_PIN="CR006121"; // รหัสผ่านหน้าผู้จัดการ
 // ==================
@@ -161,8 +183,16 @@ function setBrands(){const l=$("type").value==="รถยนต์"?CAR:BIKE,s=$
 $("type").onchange=setBrands;setBrands();
 $("purpose").onchange=()=>{$("purpose2").style.display=$("purpose").value==="อื่นๆ"?"block":"none"};
 $("brand").onchange=()=>{$("brand2").style.display=$("brand").value==="อื่นๆ"?"block":"none"};
-function clearPhoto(){photoFull=photoThumb="";$("photo").value="";$("pvbox").hidden=true;$("pv").removeAttribute("src");$("camTx").textContent="ถ่ายรูป / แนบรูปภาพ"}
-function resetForm(){["plate","brand","brand2","color","house","purpose","purpose2","tout"].forEach(i=>$(i).value="");$("brand2").style.display="none";$("purpose2").style.display="none";$("tin").value=loc(Date.now());clearPhoto()}
+
+function setAiStatus(text,cls){
+  const el=$("aiStatus");
+  if(!text){el.hidden=true;return}
+  el.textContent=text;
+  el.className="aibadge"+(cls?" "+cls:"");
+  el.hidden=false;
+}
+function clearPhoto(){photoFull=photoThumb="";$("photo").value="";$("pvbox").hidden=true;$("pv").removeAttribute("src");$("camTx").textContent="กดถ่ายรูป / แนบรูปภาพรถ";setAiStatus("")}
+function resetForm(){["plate","brand","brand2","model","color","house","purpose","purpose2","tout"].forEach(i=>$(i).value="");$("brand2").style.display="none";$("purpose2").style.display="none";$("tin").value=loc(Date.now());clearPhoto()}
 resetForm();
 
 function openTab(n){
@@ -183,15 +213,71 @@ $("pinOk").onclick=checkPin;
 $("pinCancel").onclick=()=>{$("pinModal").classList.remove("on");$("pinIn").value=""};
 $("pinIn").onkeydown=e=>{if(e.key==="Enter")checkPin();if(e.key==="Escape")$("pinCancel").click()};
 
+// ----- วิเคราะห์รูปภาพผ่าน Cloudflare Worker -----
+function applyBrand(rawBrand){
+  if(!rawBrand)return;
+  const list=$("type").value==="รถยนต์"?CAR:BIKE;
+  const low=rawBrand.toLowerCase().trim();
+  const match=list.find(b=>b.toLowerCase()===low||b.toLowerCase().includes(low)||low.includes(b.toLowerCase().split(" ")[0]));
+  if(match){$("brand").value=match;$("brand2").style.display="none"}
+  else{$("brand").value="อื่นๆ";$("brand2").style.display="block";$("brand2").value=rawBrand}
+}
+
+async function analyzeVehiclePhoto(base64DataUrl){
+  if(!OCR_WORKER_URL||OCR_WORKER_URL.includes("YOUR-SUBDOMAIN")){
+    setAiStatus("⚠ ยังไม่ได้ตั้งค่า OCR_WORKER_URL ในโค้ด (กรอกข้อมูลรถเองได้)","err");
+    return;
+  }
+  if(!navigator.onLine){
+    setAiStatus("📴 ไม่มีอินเทอร์เน็ต ไม่สามารถอ่านป้ายทะเบียนอัตโนมัติได้","err");
+    return;
+  }
+  setAiStatus("✨ กำลังอ่านทะเบียน ยี่ห้อ รุ่น และสีจากรูปภาพ...");
+  try{
+    const imageBase64=base64DataUrl.split(",")[1];
+    const res=await fetch(OCR_WORKER_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({imageBase64})
+    });
+    const info=await res.json();
+    if(!res.ok)throw new Error(info.error||("HTTP "+res.status));
+
+    if(info.type==="รถยนต์"||info.type==="รถจักรยานยนต์"){
+      $("type").value=info.type;
+      setBrands();
+    }
+    if(info.plate)$("plate").value=info.plate.trim();
+    if(info.brand)applyBrand(info.brand);
+    if(info.model)$("model").value=info.model.trim();
+    if(info.color)$("color").value=info.color.trim();
+
+    const found=[info.plate,info.brand,info.model,info.color].filter(Boolean);
+    if(found.length)setAiStatus("✓ อ่านข้อมูลสำเร็จ: "+found.join(" · ")+" (ตรวจสอบและกรอกบ้านเลขที่ได้เลย)","ok");
+    else setAiStatus("⚠ ไม่พบข้อมูลรถชัดเจนในรูป กรุณากรอกข้อมูลเอง","err");
+  }catch(e){
+    setAiStatus("⚠ อ่านข้อมูลจากรูปไม่สำเร็จ ("+(e.message||"ผิดพลาด")+") กรุณากรอกเอง","err");
+  }
+}
+
 // ----- รูปภาพ: ปุ่มกล้อง, เก็บรูปเต็มแยก collection, รูปย่อเก็บในรายการ -----
 function shrink(img,max,q){const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");
   c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q)}
 $("camBtn").onclick=()=>$("photo").click();
 $("pvx").onclick=clearPhoto;
+$("reScan").onclick=()=>{if(photoFull)analyzeVehiclePhoto(photoFull)};
 $("photo").onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   const u=URL.createObjectURL(f),img=new Image();
-  img.onload=()=>{photoFull=shrink(img,720,.6);photoThumb=shrink(img,120,.5);$("pv").src=photoThumb;$("pvbox").hidden=false;$("camTx").textContent="ถ่ายรูปใหม่";URL.revokeObjectURL(u)};
+  img.onload=()=>{
+    photoFull=shrink(img,1024,.75);
+    photoThumb=shrink(img,120,.5);
+    $("pv").src=photoThumb;
+    $("pvbox").hidden=false;
+    $("camTx").textContent="ถ่ายรูปใหม่";
+    URL.revokeObjectURL(u);
+    analyzeVehiclePhoto(photoFull);
+  };
   img.onerror=()=>{setMsg("อ่านรูปภาพไม่ได้ ลองถ่ายใหม่");URL.revokeObjectURL(u)};
   img.src=u};
 
@@ -224,7 +310,7 @@ $("save").onclick=async()=>{
   try{
     const b=writeBatch(fdb);
     b.set(doc(col,id),{plate,type:$("type").value,brand:$("brand").value==="อื่นๆ"?$("brand2").value.trim():$("brand").value,
-      color:$("color").value.trim(),house,purpose,timeIn:tin.toISOString(),timeOut:tout?tout.toISOString():"",
+      model:$("model").value.trim(),color:$("color").value.trim(),house,purpose,timeIn:tin.toISOString(),timeOut:tout?tout.toISOString():"",
       hasPhoto:!!photoFull,thumb:photoThumb,overstayReason:"",createdAt:Date.now()});
     if(photoFull)b.set(doc(fdb,"photos",id),{data:photoFull});
     await b.commit();
@@ -250,13 +336,12 @@ function renderOpen(){
   $("openCnt").textContent=list.length+" คัน";
   list.forEach(r=>{
     const tr=document.createElement("tr");if(over(r))tr.className="over";
-    // ปุ่มบันทึกออก อยู่หน้าสุด
     const ca=document.createElement("td"),b=document.createElement("button");ca.className="act";b.className="b exit sm";b.textContent="✔ บันทึกออก";
     b.onclick=async()=>{if(!navigator.onLine){alert("ไม่มีอินเทอร์เน็ต กรุณาเชื่อมต่อก่อนบันทึกออก");return}b.disabled=true;b.textContent="...";
       try{await updateDoc(doc(col,r.id),{timeOut:new Date().toISOString()})}
       catch(e){alert("บันทึกออกไม่สำเร็จ ลองใหม่อีกครั้ง");b.disabled=false;b.textContent="✔ บันทึกออก"}};
     ca.appendChild(b);tr.appendChild(ca);
-    td(tr,r.plate,"plate","ทะเบียน");td(tr,[r.type,r.brand,r.color].filter(Boolean).join(" "),"","รถ");td(tr,r.house,"","บ้านเลขที่");td(tr,r.purpose||"","","เรื่อง");
+    td(tr,r.plate,"plate","ทะเบียน");td(tr,[r.type,r.brand,r.model,r.color].filter(Boolean).join(" "),"","รถ");td(tr,r.house,"","บ้านเลขที่");td(tr,r.purpose||"","","เรื่อง");
     td(tr,fmt(r.timeIn)+(over(r)?" ("+days(r)+" วัน)":""),"","เข้า");
     const rc=document.createElement("td");rc.className="rc";
     if(over(r)){rc.dataset.l="เหตุผลที่เข้าเกิน "+OVERSTAY_DAYS+" วัน";
@@ -273,13 +358,13 @@ function renderAll(){
   list.forEach(r=>{
     const tr=document.createElement("tr"),c=document.createElement("td");if(over(r))tr.className="over";
     const t=thumbOf(r);if(t){c.dataset.l="รูป";const i=document.createElement("img");i.loading="lazy";i.decoding="async";i.src=t;i.onclick=()=>showPhoto(r);c.appendChild(i)}
-    tr.appendChild(c);td(tr,r.plate,"plate","ทะเบียน");td(tr,r.type||"รถยนต์","","ประเภท");td(tr,r.brand||"-","","ยี่ห้อ");td(tr,r.color||"-","","สี");td(tr,r.house,"","บ้านเลขที่");td(tr,r.purpose||"","","เรื่อง");td(tr,fmt(r.timeIn),"","เข้า");
+    tr.appendChild(c);td(tr,r.plate,"plate","ทะเบียน");td(tr,r.type||"รถยนต์","","ประเภท");td(tr,r.brand||"-","","ยี่ห้อ");td(tr,r.model||"-","","รุ่น");td(tr,r.color||"-","","สี");td(tr,r.house,"","บ้านเลขที่");td(tr,r.purpose||"","","เรื่อง");td(tr,fmt(r.timeIn),"","เข้า");
     td(tr,r.timeOut?fmt(r.timeOut):"ยังไม่ออก",r.timeOut?"out":"in","ออก");td(tr,r.overstayReason||"","","เหตุผล");frag.appendChild(tr)});
   at.textContent="";at.appendChild(frag)}
 $("open").addEventListener("focusout",()=>setTimeout(()=>{if(!typing())renderOpen()},250));
 function filtered(){
   const f=$("from").value?new Date($("from").value+"T00:00").getTime():0,t=$("to").value?new Date($("to").value+"T23:59:59").getTime():Infinity,q=$("q").value.trim().toLowerCase();
-  return rows.filter(r=>{const x=new Date(r.timeIn).getTime();return x>=f&&x<=t&&(!q||(r.plate+" "+r.house+" "+(r.purpose||"")).toLowerCase().includes(q))})}
+  return rows.filter(r=>{const x=new Date(r.timeIn).getTime();return x>=f&&x<=t&&(!q||(r.plate+" "+r.house+" "+(r.purpose||"")+" "+(r.model||"")).toLowerCase().includes(q))})}
 function week(){$("from").value=loc(Date.now()-6*DAY).slice(0,10);$("to").value=loc(Date.now()).slice(0,10);if(!$("p2").hidden)renderAll()}
 $("wk").onclick=week;["from","to","q"].forEach(i=>$(i).oninput=()=>renderAll());
 
@@ -296,10 +381,10 @@ $("csv").onclick=async()=>{
       fulls.push(...await Promise.all(list.slice(i,i+8).map(getFull)))}
     btn.textContent="กำลังสร้างไฟล์...";
     const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("ผู้มาติดต่อ");
-    ws.columns=[["รูปภาพ",14],["ลำดับ",7],["ทะเบียนรถ",16],["ประเภท",14],["ยี่ห้อ",16],["สี",10],["บ้านเลขที่",12],["เรื่องที่มาติดต่อ",22],["เวลาเข้า",18],["เวลาออก",18],["เหตุผลเข้าเกิน "+OVERSTAY_DAYS+" วัน",30]].map(([header,width])=>({header,width}));
+    ws.columns=[["รูปภาพ",14],["ลำดับ",7],["ทะเบียนรถ",16],["ประเภท",14],["ยี่ห้อ",16],["รุ่น",16],["สี",10],["บ้านเลขที่",12],["เรื่องที่มาติดต่อ",22],["เวลาเข้า",18],["เวลาออก",18],["เหตุผลเข้าเกิน "+OVERSTAY_DAYS+" วัน",30]].map(([header,width])=>({header,width}));
     ws.getRow(1).font={bold:true};
     list.forEach((r,i)=>{
-      const row=ws.addRow(["",i+1,r.plate,r.type||"รถยนต์",r.brand||"",r.color||"",r.house,r.purpose||"",r.timeIn?loc(r.timeIn).replace("T"," "):"",r.timeOut?loc(r.timeOut).replace("T"," "):"ยังไม่ออก",r.overstayReason||""]);
+      const row=ws.addRow(["",i+1,r.plate,r.type||"รถยนต์",r.brand||"",r.model||"",r.color||"",r.house,r.purpose||"",r.timeIn?loc(r.timeIn).replace("T"," "):"",r.timeOut?loc(r.timeOut).replace("T"," "):"ยังไม่ออก",r.overstayReason||""]);
       row.alignment={vertical:"middle"};
       if(fulls[i]&&fulls[i].startsWith("data:image")){row.height=60;
         const id=wb.addImage({base64:fulls[i],extension:"jpeg"});
