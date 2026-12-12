@@ -1,7 +1,7 @@
-// Service worker: ทำให้เปิดแอปได้เร็วและเปิดหน้าแอปได้แม้ไม่มีเน็ต (ข้อมูล/การบันทึกต้องใช้อินเทอร์เน็ต)
-const V = "visitor-v2";
-const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
-const CDN = ["cdnjs.cloudflare.com", "www.gstatic.com"];
+// Service worker: เปิดแอปเร็วขึ้น และเปิดหน้าแอปได้แม้ไม่มีเน็ต (ข้อมูล/การบันทึกต้องใช้อินเทอร์เน็ต)
+const V = "visitor-v4";
+const SHELL = ["./", "./index.html", "./app.js", "./boot.js", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const CDN = ["www.gstatic.com", "cdnjs.cloudflare.com"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -14,20 +14,20 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   const same = url.origin === location.origin;
-  if (!same && !CDN.includes(url.hostname)) return; // Firestore ฯลฯ ไม่ผ่านแคช
-  if (same && (req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("index.html"))) {
-    // หน้าแอป: ลองเน็ตก่อน เพื่อให้ได้เวอร์ชันใหม่เสมอ ถ้าไม่มีเน็ตใช้ของที่แคชไว้
-    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(V).then(x => x.put("./index.html", c)); return r; })
-      .catch(() => caches.match("./index.html")));
+  if (!same && !CDN.includes(url.hostname)) return; // Firestore / Worker OCR ฯลฯ ไม่ผ่านแคช
+  const code = same && (req.mode === "navigate" || /(\/|\.html|\.js|\.json)$/.test(url.pathname));
+  if (code) {
+    // หน้าแอปและสคริปต์: ลองเน็ตก่อนเพื่อให้ได้เวอร์ชันใหม่เสมอ ถ้าไม่มีเน็ตใช้ของที่แคชไว้
+    e.respondWith(fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(V).then(x => x.put(req.mode === "navigate" ? "./index.html" : req, c)); } return r; })
+      .catch(() => caches.match(req.mode === "navigate" ? "./index.html" : req).then(h => h || caches.match("./index.html"))));
     return;
   }
   // ไฟล์อื่น: ใช้ของแคชก่อน แล้วอัปเดตเบื้องหลัง
   e.respondWith(caches.match(req).then(hit => {
-    const net = fetch(req).then(r => { if (r && (r.ok || r.type === "opaque")) { const c = r.clone(); caches.open(V).then(x => x.put(req, c)); } return r; }).catch(() => hit);
+    const net = fetch(req).then(r => { if (r && r.ok) { const c = r.clone(); caches.open(V).then(x => x.put(req, c)); } return r; }).catch(() => hit);
     return hit || net;
   }));
 });
-
 self.addEventListener("notificationclick", e => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
