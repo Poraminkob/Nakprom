@@ -100,38 +100,60 @@ tr.over td{background:var(--badbg)}
   tbody tr:hover td{background:transparent}
   td img{width:72px;height:54px}
 }
+/* redesign */
+:root{--bg:#f4f1ed;--card:#fff;--in:#fff;--tx:#2b2420;--mu:#6f645c;--bd:#e3ddd6;--pr:#6b4026;--sh:none}
+@media(prefers-color-scheme:dark){:root{--bg:#171412;--card:#201c19;--in:#171412;--tx:#f1ece7;--mu:#aaa098;--bd:#39322d;--pr:#d0a074}}
+body{background:var(--bg)}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;flex:none}
+.hd{background:#6b4026;border:0;border-radius:16px;box-shadow:none}.hd::after,.card h2::before{display:none}
+.hd .ic{background:none;border:0;box-shadow:none;width:32px;height:32px}.hd .ic .i{width:32px;height:32px}
+.hd h1,.card h2,.b,.cam,.hp span,label,.tabs button{font-weight:600;letter-spacing:0}
+.tabs{box-shadow:none;border-radius:14px;padding:4px}.tabs button{border-radius:10px}
+.tabs button.on{background:#6b4026;color:#fff;box-shadow:none}
+.card{border-radius:16px;padding:20px;box-shadow:none}
+input,select{border-width:1px;border-radius:10px}
+.b,.b.exit{background:#6b4026;box-shadow:none;border-radius:10px;color:#fff}.b.exit{background:#3b6b48}
+.b.s{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.hd .b.s{background:transparent;color:#fff;border-color:#ffffff66}
+.cam{min-height:144px;border:0;border-radius:12px;background:#6b4026;color:#fff;font-size:18px;gap:8px}.cam .ci .i{width:40px;height:40px}
+.hp span{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-right:0;border-radius:10px 0 0 10px}.hp input{border-radius:0 10px 10px 0}
+#plate,.plate{background:#fff;color:#161616;border:2px solid #161616;border-radius:6px;font-weight:600;text-align:center}
+#plate{font-size:22px}
+details{align-self:end}summary{min-height:48px;padding:12px 0;cursor:pointer;color:var(--mu)}
+#save{width:100%;flex:1 1 100%;min-height:56px;font-size:18px}
+:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js" integrity="sha512-dlPw+ytv/6JyepmelABrgeYgHI0O+frEwgfnPdXDTOIZz+eDgfW07QXG02/O8COfivBdGNINy+Vex+lYmJ5rxw==" crossorigin="anonymous"></script>
 </head><body><div class="w">
-<div class="hd"><div class="ic">🚗</div><div><h1>ลงทะเบียนรถผู้มาติดต่อ</h1><p>ถ่ายรูปรถ ระบบอ่านทะเบียน–รุ่น–สีอัตโนมัติ</p></div><div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="b s sm" id="bell" hidden>🔔 เปิดแจ้งเตือน</button><button class="b s sm" id="inst" hidden>📲 ติดตั้งแอป</button></div></div>
+<div class="hd"><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17H3v-5l2-5h14l2 5v5h-2M9 17h6M3 12h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></div><div><h1>ลงทะเบียนรถผู้มาติดต่อ</h1><p>ถ่ายรูปรถ แล้วตรวจข้อมูลก่อนบันทึก</p></div><div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="b s sm" id="bell" hidden>เปิดแจ้งเตือน</button><button class="b s sm" id="inst" hidden>ติดตั้งแอป</button></div></div>
 <div id="toast" hidden></div>
 <div id="off" class="cfg">📴 ไม่มีอินเทอร์เน็ต — ดูข้อมูลล่าสุดได้ แต่บันทึกไม่ได้จนกว่าจะเชื่อมต่อ</div>
 <div id="cfg" class="cfg">ยังไม่ได้ตั้งค่า Firebase — แก้ค่า FIREBASE_CONFIG ในไฟล์ index.html ก่อนใช้งาน</div>
 <div id="alert" class="alert" hidden></div>
-<div class="tabs"><button id="t1" class="on">📝 รปภ. บันทึกข้อมูล</button><button id="t2">📊 ผู้จัดการ / รายงาน 🔒</button></div>
-
+<div class="tabs"><button id="t1" class="on"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg> บันทึกรถ</button><button id="t2"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg> รายงานผู้จัดการ</button></div>
+ 
 <div id="p1">
 <div class="card"><h2>บันทึกรถเข้า</h2>
-
+ 
 <div>
-  <label>1. ถ่ายรูปรถ (ให้เห็นป้ายทะเบียนและตัวรถชัดเจน)</label>
-  <button type="button" class="cam" id="camBtn"><span class="ci">📷</span><span id="camTx">กดถ่ายรูป / แนบรูปภาพรถ</span></button>
+  <label>ถ่ายให้เห็นป้ายทะเบียนและตัวรถ</label>
+  <button type="button" class="cam" id="camBtn"><span class="ci"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span id="camTx">ถ่ายรูปรถ</span></button>
   <input id="photo" type="file" accept="image/*" capture="environment" hidden>
   <div class="pvbox" id="pvbox" hidden>
     <img id="pv" alt="">
-    <button type="button" class="b s sm" id="reScan">✨ อ่านข้อมูลใหม่</button>
+    <button type="button" class="b s sm" id="reScan">อ่านข้อมูลใหม่</button>
     <button type="button" class="b s sm" id="pvx">ลบรูป</button>
   </div>
   <div id="aiStatus" class="aibadge" hidden></div>
 </div>
-
-<div class="sec-lbl">2. กรอกข้อมูลผู้ติดต่อ (รปภ. กรอกเฉพาะส่วนนี้)</div>
+ 
+<div class="sec-lbl">ผู้มาติดต่อ</div>
 <div class="g">
-  <div><label>ติดต่อบ้านเลขที่ * (กรอกเฉพาะเลขท้าย)</label><div class="hp"><span>429/</span><input id="house" placeholder="เช่น 12" maxlength="20" autocomplete="off"></div></div>
+  <div><label>บ้านเลขที่ *</label><div class="hp"><span>429/</span><input id="house" placeholder="เช่น 12" maxlength="20" autocomplete="off"></div></div>
   <div><label>มาติดต่อเรื่อง *</label><select id="purpose"><option value="">-- เลือกเรื่องที่มาติดต่อ --</option><option>ส่งอาหาร</option><option>ช่างเข้าทำงาน</option><option>ญาติลูกบ้าน</option><option>ไรเดอร์รับลูกบ้าน</option><option>ติดต่อนิติ</option><option>อื่นๆ</option></select><input id="purpose2" placeholder="ระบุเรื่องที่มาติดต่อ" maxlength="100" style="display:none;margin-top:6px"></div>
 </div>
-
-<div class="sec-lbl">3. ข้อมูลรถ (ระบบอ่านจากรูปภาพให้อัตโนมัติ — แก้ไขได้)</div>
+ 
+<div class="sec-lbl">ข้อมูลรถ ตรวจและแก้ไขได้</div>
 <div class="g">
   <div><label>ทะเบียนรถ *</label><input id="plate" placeholder="เช่น กข 1234 กทม." maxlength="30" autocomplete="off"></div>
   <div><label>ประเภทรถ</label><select id="type"><option>รถยนต์</option><option>รถจักรยานยนต์</option></select></div>
@@ -139,33 +161,34 @@ tr.over td{background:var(--badbg)}
   <div><label>รุ่นรถ</label><input id="model" placeholder="เช่น Yaris, Civic, Wave" maxlength="40" autocomplete="off"></div>
   <div><label>สี</label><input id="color" placeholder="เช่น ขาว, ดำ, บรอนซ์เงิน" maxlength="30" autocomplete="off"></div>
   <div><label>เวลาเข้า</label><input id="tin" type="datetime-local"></div>
-  <div><label>เวลาออก (ถ้ายังไม่ออกให้เว้นว่าง)</label><input id="tout" type="datetime-local"></div>
+  <details><summary>ระบุเวลาออก</summary><input id="tout" type="datetime-local"></details>
 </div>
-
-<div class="row"><button class="b" id="save">💾 บันทึก</button><span id="msg"></span></div></div>
+ 
+<div class="row"><button class="b" id="save">บันทึกรถเข้า</button><span id="msg"></span></div></div>
 <div class="card"><h2>รถที่ยังไม่ออก <span id="openCnt" class="pill wn"></span></h2><div class="sc"><table class="rt"><thead><tr><th>บันทึกออก</th><th>ทะเบียน</th><th>รถ</th><th>บ้านเลขที่</th><th>เรื่องที่มา</th><th>เข้า</th><th>เหตุผลที่เข้าเกิน 2 วัน</th></tr></thead><tbody id="open"></tbody></table></div></div>
 </div>
-
+ 
 <div id="p2" hidden>
 <div class="card"><h2>รายงานย้อนหลัง</h2><div class="g">
 <div><label>ตั้งแต่วันที่</label><input id="from" type="date"></div>
 <div><label>ถึงวันที่</label><input id="to" type="date"></div>
 <div><label>ค้นหา (ทะเบียน/บ้านเลขที่/เรื่อง)</label><input id="q" autocomplete="off"></div></div>
-<div class="row"><button class="b" id="csv">⬇ ดาวน์โหลด Excel + รูปภาพ</button><button class="b s" id="wk">7 วันล่าสุด</button></div>
+<div class="row"><button class="b" id="csv">ดาวน์โหลด Excel + รูปภาพ</button><button class="b s" id="wk">7 วันล่าสุด</button></div>
 <div class="mu" style="margin-top:8px">ข้อมูลย้อนหลังได้ 7 วัน · ไฟล์ Excel (.xlsx) มีรูปภาพฝังอยู่ในแต่ละแถว · หลังดาวน์โหลดระบบจะถามเพื่อลบข้อมูลที่ส่งออก (รถที่ยังไม่ออกไม่ถูกลบ)</div></div>
 <div class="card"><h2 id="cnt"></h2><div class="sc"><table class="rt"><thead><tr><th>รูป</th><th>ทะเบียน</th><th>ประเภท</th><th>ยี่ห้อ</th><th>รุ่น</th><th>สี</th><th>บ้านเลขที่</th><th>เรื่องที่มา</th><th>เข้า</th><th>ออก</th><th>เหตุผลเข้าเกิน 2 วัน</th></tr></thead><tbody id="all"></tbody></table></div></div>
 </div>
 </div>
-
+ 
 <div id="ov"><img id="ovimg" alt=""></div>
-
+ 
 <div id="pinModal">
   <div class="pbox">
-    <b>🔒 ยืนยันรหัสผ่านผู้จัดการ</b>
+    <b>ยืนยันรหัสผ่านผู้จัดการ</b>
     <div style="margin-top:12px"><label>รหัสผ่าน</label><input id="pinIn" type="password" placeholder="กรอกรหัสผ่าน"></div>
     <div id="pinErr" class="mu" style="color:var(--bad);margin-top:6px"></div>
     <div class="row"><button class="b" id="pinOk">ตกลง</button><button class="b s" id="pinCancel">ยกเลิก</button></div>
   </div>
 </div>
-
+ 
 <script type="module" src="app.js"></script></body></html>
+ 
