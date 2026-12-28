@@ -114,6 +114,20 @@ function applyInfo(info){
 
 // ----- สแกนจากกล้องสด: อ่านจนครบแล้วปิดกล้องเอง -----
 const KEYS=["plate","brand","model","color"],MAX_TRIES=6;
+// ถ่าย 3 เฟรมติดกัน เลือกเฟรมที่คมที่สุด
+async function sharpest(v){
+  const t=document.createElement("canvas"),g=t.getContext("2d",{willReadFrequently:true});t.width=160;t.height=90;
+  let best,top=-1;
+  for(let n=0;n<3;n++){
+    const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
+    g.drawImage(c,0,0,160,90);const p=g.getImageData(0,0,160,90).data;
+    let score=0;for(let i=4;i<p.length;i+=4)score+=Math.abs(p[i+1]-p[i-3]);
+    if(score>top){top=score;best=c}
+    await new Promise(r=>setTimeout(r,100));
+  }
+  const k=Math.min(1,1280/best.width),o=document.createElement("canvas");o.width=best.width*k;o.height=best.height*k;
+  o.getContext("2d").drawImage(best,0,0,o.width,o.height);return o.toDataURL("image/jpeg",.85);
+}
 async function scanCamera(){
   if(!navigator.onLine||!navigator.mediaDevices?.getUserMedia){$("photo").setAttribute("capture","environment");$("photo").click();return}
   const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x)n.textContent=x;return n};
@@ -127,7 +141,7 @@ async function scanCamera(){
     if(!open)return;stop();
     const img=shot||last;if(!img)return;
     const im=new Image();im.onload=()=>{
-      photoFull=img;photoThumb=shrink(im,120,.5);$("pv").src=photoThumb;$("pvbox").hidden=false;$("camTx").textContent="สแกนใหม่";
+      photoFull=shrink(im,1024,.75);photoThumb=shrink(im,120,.5);$("pv").src=photoThumb;$("pvbox").hidden=false;$("camTx").textContent="สแกนใหม่";
       ["plate","brand","brand2","model","color"].forEach(k=>$(k).value="");$("brand2").style.display="none";
       applyInfo(acc);
       const miss=[["plate","ทะเบียน"],["brand","ยี่ห้อ"],["model","รุ่น"],["color","สี"]].filter(([k])=>!acc[k]).map(x=>x[1]);
@@ -137,15 +151,16 @@ async function scanCamera(){
   document.addEventListener("visibilitychange",hide);
   no.onclick=stop;d.onclose=stop;use.onclick=finish;
   try{
-    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280}}});
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}});
     if(!open){stream.getTracks().forEach(t=>t.stop());return}
     v.srcObject=stream;await v.play();
   }catch(e){if(open){stop();setAiStatus("เปิดกล้องไม่ได้ กรุณาอนุญาตกล้อง หรือเลือกรูปจากเครื่อง","err")}return}
-  st.textContent="เล็งให้เห็นป้ายทะเบียนและตัวรถ แล้วถือนิ่งๆ";
-  await new Promise(r=>setTimeout(r,1500));
+  st.textContent="ให้ป้ายทะเบียนอยู่กลางจอและใหญ่พอ แล้วถือนิ่งๆ";
+  await new Promise(r=>setTimeout(r,700));
   while(open&&tries<MAX_TRIES){
     tries++;
-    const frame=shrink(Object.assign(v,{width:v.videoWidth,height:v.videoHeight}),1024,.75);
+    const frame=await sharpest(v);
+    if(!open)return;
     last=frame;use.disabled=false;
     try{
       const res=await fetch(OCR_WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({imageBase64:frame.split(",")[1]}),signal:ctl.signal});
@@ -159,13 +174,13 @@ async function scanCamera(){
       const got=KEYS.filter(k=>acc[k]).map(k=>acc[k]);
       st.textContent="รอบที่ "+tries+"/"+MAX_TRIES+(got.length?" อ่านได้: "+got.join(" · "):" ยังอ่านไม่ได้ ลองขยับเข้าใกล้");
       if(KEYS.every(k=>acc[k]))break;
-      if(acc.plate&&acc.brand&&acc.color&&++extra>2)break;
+      if(acc.plate&&acc.brand&&acc.color&&++extra>1)break;
     }catch(e){
       if(!open)return;
       st.textContent="อ่านไม่สำเร็จ กำลังลองใหม่";
       if(++fails>=3)break;
     }
-    await new Promise(r=>setTimeout(r,800));
+    await new Promise(r=>setTimeout(r,150));
   }
   finish();
 }
