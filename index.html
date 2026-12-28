@@ -1,4 +1,202 @@
-<!doctype html>
+<!doctype <!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.googleapis.com https://visitor-ai-ocr.poramin130442.workers.dev; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style id="af">html{display:none}</style>
+<noscript><style>html{display:block!important}</style></noscript>
+<script src="boot.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6b4026">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ทะเบียนรถ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>ระบบลงทะเบียนรถผู้มาติดต่อ</title>
+<style>
+:root{--bg:#f6efe6;--card:#fffdf9;--in:#faf4ec;--tx:#3a281d;--mu:#8a7262;--bd:#e8dccd;--th:#f1e6d8;--pr:#8b5a3c;--pr2:#b07a52;--gold:#c8963e;--ok:#3f7d4e;--okbg:#e2f0e1;--wn:#8f5410;--wnbg:#fbeccb;--bad:#b3402f;--badbg:#f9e2dc;--sh:0 1px 2px rgba(58,40,29,.06),0 10px 26px rgba(94,56,34,.10)}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1210;--card:#261b16;--in:#1f1612;--tx:#f3e8dc;--mu:#b09a88;--bd:#41322a;--th:#2f231c;--pr:#d0a074;--pr2:#e6bf93;--gold:#e0b061;--ok:#86c797;--okbg:#1f3a28;--wn:#f0c36b;--wnbg:#3d2c10;--bad:#f09483;--badbg:#3b1a15;--sh:0 1px 2px rgba(0,0,0,.4),0 10px 26px rgba(0,0,0,.35)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--tx);font:16px/1.55 "Sarabun","Noto Sans Thai",system-ui,sans-serif;background-color:var(--bg);background-image:radial-gradient(900px 420px at 95% -8%,rgba(200,150,62,.16),transparent 62%),radial-gradient(800px 480px at -8% 108%,rgba(139,90,60,.14),transparent 60%);background-attachment:fixed;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.w{max-width:1040px;margin:0 auto;padding:14px}
+[hidden]{display:none!important}
+.hd{position:relative;overflow:hidden;background:radial-gradient(circle at 92% 6%,rgba(240,200,130,.38),transparent 42%),linear-gradient(135deg,#34200f,#6b4026 55%,#a2704a);color:#fdf3e6;border-radius:22px;border-bottom:3px solid var(--gold);padding:20px 22px;margin-bottom:16px;box-shadow:var(--sh);display:flex;align-items:center;gap:16px}
+.hd::after{content:"";position:absolute;right:-34px;bottom:-60px;width:180px;height:180px;border-radius:50%;border:28px solid rgba(255,235,205,.07);pointer-events:none}
+.hd>*{position:relative;z-index:1}
+.hd .ic{font-size:34px;background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.05));border:1px solid rgba(240,200,130,.5);border-radius:18px;width:60px;height:60px;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.hd h1{font-size:clamp(18px,4.6vw,25px);margin:0;line-height:1.25;letter-spacing:.2px;font-weight:800}
+.hd p{margin:3px 0 0;font-size:13px;color:#ecd5b8}
+.hd .b.s{background:rgba(255,255,255,.13);color:#fdf3e6;border:1px solid rgba(255,235,205,.38);backdrop-filter:blur(4px)}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--bd);padding:5px;border-radius:18px;margin-bottom:16px;box-shadow:var(--sh);position:sticky;top:6px;z-index:5}
+.tabs button{flex:1;min-height:48px;padding:8px 10px;border:0;background:transparent;color:var(--mu);border-radius:13px;font:inherit;font-weight:700;cursor:pointer;transition:background .18s,color .18s}
+.tabs button.on{background:linear-gradient(135deg,#a2704a,#6b4026);color:#fdf3e6;box-shadow:0 4px 12px rgba(94,56,34,.35),inset 0 1px 0 rgba(255,255,255,.2)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:var(--sh)}
+.card h2{font-size:17.5px;margin:0 0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:800}
+.card h2::before{content:"";width:5px;height:20px;border-radius:3px;background:linear-gradient(var(--gold),var(--pr))}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+label{display:block;font-size:13px;font-weight:700;color:var(--mu);margin-bottom:5px;letter-spacing:.2px}
+input,select{width:100%;min-height:48px;padding:10px 13px;border:1.5px solid var(--bd);border-radius:13px;background:var(--in);color:var(--tx);font:inherit;font-size:16px;outline:0;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{border-color:var(--pr);box-shadow:0 0 0 4px rgba(176,122,82,.20)}
+input::placeholder{color:#b5a496}
+.b{min-height:48px;padding:10px 22px;border:0;border-radius:13px;background:linear-gradient(135deg,#9a6544,#5e3822);color:#fdf3e6;font:inherit;font-weight:800;letter-spacing:.2px;cursor:pointer;box-shadow:0 5px 14px rgba(94,56,34,.30),inset 0 1px 0 rgba(255,255,255,.22);transition:transform .12s,filter .15s}
+.b:hover{filter:brightness(1.06)}.b:active{transform:scale(.97)}
+.b:disabled{opacity:.55;cursor:default}
+.b.s{background:var(--card);color:var(--tx);border:1.5px solid var(--bd);box-shadow:none}
+.b.exit{background:linear-gradient(135deg,#5b9a69,#366446);box-shadow:0 5px 14px rgba(54,100,70,.30),inset 0 1px 0 rgba(255,255,255,.22)}
+.b.sm{min-height:42px;padding:6px 15px;font-size:15px;white-space:nowrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.row .b{flex:0 0 auto}
+#save{min-width:170px}
+#msg{color:var(--mu);font-size:14px}
+.hp{display:flex;align-items:stretch}
+.hp span{display:flex;align-items:center;padding:0 15px;background:linear-gradient(135deg,#a2704a,#6b4026);color:#fdf3e6;font-weight:800;font-size:18px;border-radius:13px 0 0 13px;flex:none;letter-spacing:.5px}
+.hp input{border-radius:0 13px 13px 0;min-width:0}
+.cam{width:100%;min-height:116px;border:2px dashed var(--pr2);border-radius:18px;background:linear-gradient(145deg,rgba(200,150,62,.10),rgba(139,90,60,.06));color:var(--pr);font:inherit;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:14px;transition:background .15s}
+.cam:hover{background:rgba(200,150,62,.16)}
+.cam .ci{font-size:40px;line-height:1}
+.pvbox{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+#pv{width:98px;height:74px;object-fit:cover;border-radius:12px;border:2px solid var(--gold);box-shadow:var(--sh)}
+.aibadge{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:11px;font-size:13.5px;font-weight:700;background:rgba(176,122,82,.14);color:var(--pr);margin-top:9px}
+.aibadge.ok{background:var(--okbg);color:var(--ok)}
+.aibadge.err{background:var(--badbg);color:var(--bad)}
+.sec-lbl{font-size:13.5px;font-weight:800;color:var(--pr);margin:18px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--bd);letter-spacing:.3px;position:relative}
+.sec-lbl::after{content:"";position:absolute;left:0;bottom:-2px;width:54px;height:2px;background:var(--gold)}
+.sc{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:11px 9px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle}
+th{color:var(--pr);font-weight:800;font-size:12.5px;background:var(--th);white-space:nowrap;letter-spacing:.3px}
+tbody tr:hover td{background:rgba(200,150,62,.07)}
+td img{width:60px;height:45px;object-fit:cover;border-radius:9px;cursor:pointer;background:var(--bd);border:1.5px solid var(--bd)}
+.plate{display:inline-block;padding:1px 11px;border:2px solid var(--pr);border-radius:9px;font-weight:800;background:var(--card);letter-spacing:.4px;white-space:nowrap;box-shadow:inset 0 0 0 2px var(--card),inset 0 0 0 3px var(--bd)}
+.pill{display:inline-block;padding:2px 11px;border-radius:99px;font-size:13px;font-weight:800}
+.pill.wn,td.in{background:var(--wnbg);color:var(--wn)}.pill.ok,td.out{background:var(--okbg);color:var(--ok)}
+td.in,td.out{font-weight:800}
+.mu{color:var(--mu);font-size:13px}
+.alert{background:var(--badbg);border:1.5px solid var(--bad);border-left-width:6px;color:var(--bad);border-radius:16px;padding:13px 15px;margin-bottom:16px;box-shadow:var(--sh)}
+.rs{display:flex;gap:6px;width:100%}.rs input{flex:1;min-width:120px;min-height:42px;padding:6px 11px}
+.cfg{background:var(--wnbg);color:var(--wn);padding:11px 15px;border-radius:13px;margin-bottom:14px;display:none;font-weight:600}
+tr.over td{background:var(--badbg)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top));max-width:min(92vw,520px);background:linear-gradient(135deg,#6b4026,#3b2415);color:#fdf3e6;border:1px solid var(--gold);padding:13px 17px;border-radius:15px;box-shadow:0 10px 28px rgba(0,0,0,.35);z-index:40;font-weight:700;cursor:pointer}
+#ov,#pinModal{position:fixed;inset:0;background:rgba(26,16,10,.9);display:none;align-items:center;justify-content:center;z-index:20;padding:12px;backdrop-filter:blur(3px)}
+#ov.on,#pinModal.on{display:flex}#ov img{max-width:100%;max-height:100%;border-radius:14px;border:2px solid var(--gold)}
+.pbox{background:var(--card);border:1px solid var(--bd);border-top:4px solid var(--gold);border-radius:20px;padding:22px;width:100%;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+@media(max-width:700px){
+  .w{padding:10px}.hd{padding:16px;border-radius:18px}.hd .ic{width:50px;height:50px;font-size:28px}
+  .card{padding:15px;border-radius:18px}.g{grid-template-columns:1fr}
+  .row .b{flex:1 1 100%}
+  .rt,.rt thead,.rt tbody,.rt tr,.rt td{display:block;width:100%}
+  .rt thead{display:none}
+  .rt tr{border:1.5px solid var(--bd);border-left:5px solid var(--gold);border-radius:15px;padding:11px 13px;margin:11px 0;background:var(--card);box-shadow:var(--sh)}
+  .rt tr.over{border-color:var(--bad);background:var(--badbg)}.rt tr.over td{background:transparent}
+  .rt td{border:0;padding:4px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:right;background:transparent}
+  .rt td[data-l]::before{content:attr(data-l);color:var(--mu);font-size:13px;text-align:left;flex:none}
+  .rt td:empty{display:none}
+  .rt td.in,.rt td.out{background:transparent;color:inherit}
+  .rt td.act{display:block;padding:0 0 9px}.rt td.act .b{width:100%;min-height:54px;font-size:18px}
+  .rt td.rc{display:block;text-align:left}.rt td.rc::before{display:block;margin-bottom:4px}
+  tbody tr:hover td{background:transparent}
+  td img{width:72px;height:54px}
+}
+/* redesign */
+:root{--bg:#f4f1ed;--card:#fff;--in:#fff;--tx:#2b2420;--mu:#6f645c;--bd:#e3ddd6;--pr:#6b4026;--sh:none}
+@media(prefers-color-scheme:dark){:root{--bg:#171412;--card:#201c19;--in:#171412;--tx:#f1ece7;--mu:#aaa098;--bd:#39322d;--pr:#d0a074}}
+body{background:var(--bg)}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;flex:none}
+.hd{background:#6b4026;border:0;border-radius:16px;box-shadow:none}.hd::after,.card h2::before{display:none}
+.hd .ic{background:none;border:0;box-shadow:none;width:32px;height:32px}.hd .ic .i{width:32px;height:32px}
+.hd h1,.card h2,.b,.cam,.hp span,label,.tabs button{font-weight:600;letter-spacing:0}
+.tabs{box-shadow:none;border-radius:14px;padding:4px}.tabs button{border-radius:10px}
+.tabs button.on{background:#6b4026;color:#fff;box-shadow:none}
+.card{border-radius:16px;padding:20px;box-shadow:none}
+input,select{border-width:1px;border-radius:10px}
+.b,.b.exit{background:#6b4026;box-shadow:none;border-radius:10px;color:#fff}.b.exit{background:#3b6b48}
+.b.s{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.hd .b.s{background:transparent;color:#fff;border-color:#ffffff66}
+.cam{min-height:144px;border:0;border-radius:12px;background:#6b4026;color:#fff;font-size:18px;gap:8px}.cam .ci .i{width:40px;height:40px}
+.hp span{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-right:0;border-radius:10px 0 0 10px}.hp input{border-radius:0 10px 10px 0}
+#plate,.plate{background:#fff;color:#161616;border:2px solid #161616;border-radius:6px;font-weight:600;text-align:center}
+#plate{font-size:22px}
+details{align-self:end}summary{min-height:48px;padding:12px 0;cursor:pointer;color:var(--mu)}
+#save{width:100%;flex:1 1 100%;min-height:56px;font-size:18px}
+:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+dialog.done{width:min(320px,88vw);border:1px solid var(--bd);border-radius:16px;background:var(--card);color:var(--tx);padding:24px;text-align:center}
+dialog.done::backdrop{background:#0008}
+dialog.done>b{display:block;font-size:20px;color:var(--ok);margin-bottom:12px}
+dialog.done .plate{display:inline-block;font-size:22px;padding:4px 14px}
+dialog.done .b{width:100%;margin-top:20px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js" integrity="sha512-dlPw+ytv/6JyepmelABrgeYgHI0O+frEwgfnPdXDTOIZz+eDgfW07QXG02/O8COfivBdGNINy+Vex+lYmJ5rxw==" crossorigin="anonymous"></script>
+</head><body><div class="w">
+<div class="hd"><div class="ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17H3v-5l2-5h14l2 5v5h-2M9 17h6M3 12h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></div><div><h1>ลงทะเบียนรถผู้มาติดต่อ</h1><p>ถ่ายรูปรถ แล้วตรวจข้อมูลก่อนบันทึก</p></div><div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="b s sm" id="bell" hidden>เปิดแจ้งเตือน</button><button class="b s sm" id="inst" hidden>ติดตั้งแอป</button></div></div>
+<div id="toast" hidden></div>
+<div id="off" class="cfg">📴 ไม่มีอินเทอร์เน็ต — ดูข้อมูลล่าสุดได้ แต่บันทึกไม่ได้จนกว่าจะเชื่อมต่อ</div>
+<div id="cfg" class="cfg">ยังไม่ได้ตั้งค่า Firebase — แก้ค่า FIREBASE_CONFIG ในไฟล์ index.html ก่อนใช้งาน</div>
+<div id="alert" class="alert" hidden></div>
+<div class="tabs"><button id="t1" class="on"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg> บันทึกรถ</button><button id="t2"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg> รายงานผู้จัดการ</button></div>
+
+<div id="p1">
+<div class="card"><h2>บันทึกรถเข้า</h2>
+
+<div>
+  <label>ถ่ายให้เห็นป้ายทะเบียนและตัวรถ</label>
+  <button type="button" class="cam" id="camBtn"><span class="ci"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span id="camTx">ถ่ายรูปรถ</span></button>
+  <input id="photo" type="file" accept="image/*" capture="environment" hidden>
+  <div class="pvbox" id="pvbox" hidden>
+    <img id="pv" alt="">
+    <button type="button" class="b s sm" id="reScan">อ่านข้อมูลใหม่</button>
+    <button type="button" class="b s sm" id="pvx">ลบรูป</button>
+  </div>
+  <div id="aiStatus" class="aibadge" hidden></div>
+</div>
+
+<div class="sec-lbl">ผู้มาติดต่อ</div>
+<div class="g">
+  <div><label>บ้านเลขที่ *</label><div class="hp"><span>429/</span><input id="house" placeholder="เช่น 12" maxlength="20" autocomplete="off"></div></div>
+  <div><label>มาติดต่อเรื่อง *</label><select id="purpose"><option value="">-- เลือกเรื่องที่มาติดต่อ --</option><option>ส่งอาหาร</option><option>ช่างเข้าทำงาน</option><option>ญาติลูกบ้าน</option><option>ไรเดอร์รับลูกบ้าน</option><option>ติดต่อนิติ</option><option>อื่นๆ</option></select><input id="purpose2" placeholder="ระบุเรื่องที่มาติดต่อ" maxlength="100" style="display:none;margin-top:6px"></div>
+</div>
+
+<div class="sec-lbl">ข้อมูลรถ ตรวจและแก้ไขได้</div>
+<div class="g">
+  <div><label>ทะเบียนรถ *</label><input id="plate" placeholder="เช่น กข 1234 กทม." maxlength="30" autocomplete="off"></div>
+  <div><label>ประเภทรถ</label><select id="type"><option>รถยนต์</option><option>รถจักรยานยนต์</option></select></div>
+  <div><label>ยี่ห้อ</label><select id="brand"></select><input id="brand2" placeholder="ระบุยี่ห้อ" maxlength="40" style="display:none;margin-top:6px"></div>
+  <div><label>รุ่นรถ</label><input id="model" placeholder="เช่น Yaris, Civic, Wave" maxlength="40" autocomplete="off"></div>
+  <div><label>สี</label><input id="color" placeholder="เช่น ขาว, ดำ, บรอนซ์เงิน" maxlength="30" autocomplete="off"></div>
+  <div><label>เวลาเข้า</label><input id="tin" type="datetime-local"></div>
+  <details><summary>ระบุเวลาออก</summary><input id="tout" type="datetime-local"></details>
+</div>
+
+<div class="row"><button class="b" id="save">บันทึกรถเข้า</button><span id="msg"></span></div></div>
+<div class="card"><h2>รถที่ยังไม่ออก <span id="openCnt" class="pill wn"></span></h2><div class="sc"><table class="rt"><thead><tr><th>บันทึกออก</th><th>ทะเบียน</th><th>รถ</th><th>บ้านเลขที่</th><th>เรื่องที่มา</th><th>เข้า</th><th>เหตุผลที่เข้าเกิน 2 วัน</th></tr></thead><tbody id="open"></tbody></table></div></div>
+</div>
+
+<div id="p2" hidden>
+<div class="card"><h2>รายงานย้อนหลัง</h2><div class="g">
+<div><label>ตั้งแต่วันที่</label><input id="from" type="date"></div>
+<div><label>ถึงวันที่</label><input id="to" type="date"></div>
+<div><label>ค้นหา (ทะเบียน/บ้านเลขที่/เรื่อง)</label><input id="q" autocomplete="off"></div></div>
+<div class="row"><button class="b" id="csv">ดาวน์โหลด Excel + รูปภาพ</button><button class="b s" id="wk">7 วันล่าสุด</button></div>
+<div class="mu" style="margin-top:8px">ข้อมูลย้อนหลังได้ 7 วัน · ไฟล์ Excel (.xlsx) มีรูปภาพฝังอยู่ในแต่ละแถว · หลังดาวน์โหลดระบบจะถามเพื่อลบข้อมูลที่ส่งออก (รถที่ยังไม่ออกไม่ถูกลบ)</div></div>
+<div class="card"><h2 id="cnt"></h2><div class="sc"><table class="rt"><thead><tr><th>รูป</th><th>ทะเบียน</th><th>ประเภท</th><th>ยี่ห้อ</th><th>รุ่น</th><th>สี</th><th>บ้านเลขที่</th><th>เรื่องที่มา</th><th>เข้า</th><th>ออก</th><th>เหตุผลเข้าเกิน 2 วัน</th></tr></thead><tbody id="all"></tbody></table></div></div>
+</div>
+</div>
+
+<div id="ov"><img id="ovimg" alt=""></div>
+
+<div id="pinModal">
+  <div class="pbox">
+    <b>ยืนยันรหัสผ่านผู้จัดการ</b>
+    <div style="margin-top:12px"><label>รหัสผ่าน</label><input id="pinIn" type="password" placeholder="กรอกรหัสผ่าน"></div>
+    <div id="pinErr" class="mu" style="color:var(--bad);margin-top:6px"></div>
+    <div class="row"><button class="b" id="pinOk">ตกลง</button><button class="b s" id="pinCancel">ยกเลิก</button></div>
+  </div>
+</div>
+
+<script type="module" src="app.js"></script></body></html>
+>
 <html lang="th" translate="no">
 <head>
   <meta charset="utf-8">
