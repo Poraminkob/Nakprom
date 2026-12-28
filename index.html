@@ -127,6 +127,10 @@ dialog.done::backdrop{background:#0008}
 dialog.done>b{display:block;font-size:20px;color:var(--ok);margin-bottom:12px}
 dialog.done .plate{display:inline-block;font-size:22px;padding:4px 14px}
 dialog.done .b{width:100%;margin-top:20px}
+dialog.scan{width:min(480px,94vw);border:0;border-radius:16px;padding:12px;background:var(--card);color:var(--tx);text-align:center}
+dialog.scan::backdrop{background:#000d}
+dialog.scan video{width:100%;max-height:60vh;border-radius:10px;background:#000}
+dialog.scan .b{width:100%;margin-top:8px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js" integrity="sha512-dlPw+ytv/6JyepmelABrgeYgHI0O+frEwgfnPdXDTOIZz+eDgfW07QXG02/O8COfivBdGNINy+Vex+lYmJ5rxw==" crossorigin="anonymous"></script>
 </head><body><div class="w">
@@ -142,8 +146,9 @@ dialog.done .b{width:100%;margin-top:20px}
 
 <div>
   <label>ถ่ายให้เห็นป้ายทะเบียนและตัวรถ</label>
-  <button type="button" class="cam" id="camBtn"><span class="ci"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span id="camTx">ถ่ายรูปรถ</span></button>
-  <input id="photo" type="file" accept="image/*" capture="environment" hidden>
+  <button type="button" class="cam" id="camBtn"><span class="ci"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span id="camTx">สแกนรถด้วยกล้อง</span></button>
+  <button type="button" class="b s sm" id="pick">เลือกรูปจากเครื่อง</button>
+  <input id="photo" type="file" accept="image/*" hidden>
   <div class="pvbox" id="pvbox" hidden>
     <img id="pv" alt="">
     <button type="button" class="b s sm" id="reScan">อ่านข้อมูลใหม่</button>
@@ -155,7 +160,7 @@ dialog.done .b{width:100%;margin-top:20px}
 <div class="sec-lbl">ผู้มาติดต่อ</div>
 <div class="g">
   <div><label>บ้านเลขที่ *</label><div class="hp"><span>429/</span><input id="house" placeholder="เช่น 12" maxlength="20" autocomplete="off"></div></div>
-  <div><label>มาติดต่อเรื่อง *</label><select id="purpose"><option value="">-- เลือกเรื่องที่มาติดต่อ --</option><option>ส่งอาหาร</option><option>ช่างเข้าทำงาน</option><option>ญาติลูกบ้าน</option><option>ไรเดอร์รับลูกบ้าน</option><option>ติดต่อนิติ</option><option>อื่นๆ</option></select><input id="purpose2" placeholder="ระบุเรื่องที่มาติดต่อ" maxlength="100" style="display:none;margin-top:6px"></div>
+  <div><label>มาติดต่อเรื่อง *</label><select id="purpose"><option value="">-- เลือกเรื่องที่มาติดต่อ --</option><option>ส่งอาหาร</option><option>ช่างเข้าทำงาน</option><option>ญาติลูกบ้าน</option><option>ไรเดอร์รับลูกบ้าน</option><option>ติดต่อนิติ</option><option>รับของ</option><option>ส่งของ</option><option>ส่งลูกบ้าน</option><option>ส่งพัสดุ</option><option>อื่นๆ</option></select><input id="purpose2" placeholder="ระบุเรื่องที่มาติดต่อ" maxlength="100" style="display:none;margin-top:6px"></div>
 </div>
 
 <div class="sec-lbl">ข้อมูลรถ ตรวจและแก้ไขได้</div>
