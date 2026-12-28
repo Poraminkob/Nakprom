@@ -1,5 +1,5 @@
 // Service worker: เปิดแอปเร็วขึ้น และเปิดหน้าแอปได้แม้ไม่มีเน็ต (ข้อมูล/การบันทึกต้องใช้อินเทอร์เน็ต)
-const V = "visitor-v10";
+const V = "visitor-v5";
 const SHELL = ["./", "./index.html", "./app.js", "./boot.js", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 const CDN = ["www.gstatic.com", "cdnjs.cloudflare.com"];
 
