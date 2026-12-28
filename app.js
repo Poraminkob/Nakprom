@@ -115,7 +115,7 @@ function applyInfo(info){
 // ----- สแกนจากกล้องสด: อ่านจนครบแล้วปิดกล้องเอง -----
 const KEYS=["plate","brand","model","color"],MAX_TRIES=6;
 async function scanCamera(){
-  if(!navigator.onLine||!navigator.mediaDevices?.getUserMedia){$("photo").click();return}
+  if(!navigator.onLine||!navigator.mediaDevices?.getUserMedia){$("photo").setAttribute("capture","environment");$("photo").click();return}
   const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x)n.textContent=x;return n};
   const d=el("dialog","scan"),v=el("video"),st=el("p","","กำลังเปิดกล้อง..."),use=el("button","b","ใช้ภาพนี้"),no=el("button","b s","ยกเลิก");
   v.muted=true;v.playsInline=true;use.type=no.type="button";use.disabled=true;
@@ -174,7 +174,7 @@ async function scanCamera(){
 function shrink(img,max,q){const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");
   c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q)}
 $("camBtn").onclick=scanCamera;
-$("pick").onclick=()=>$("photo").click();
+$("pick").onclick=()=>{$("photo").removeAttribute("capture");$("photo").click()};
 $("pvx").onclick=clearPhoto;
 $("reScan").onclick=()=>{if(photoFull)analyzeVehiclePhoto(photoFull)};
 $("photo").onchange=e=>{
