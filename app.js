@@ -39,7 +39,7 @@ function setAiStatus(text,cls){
   el.className="aibadge"+(cls?" "+cls:"");
   el.hidden=false;
 }
-function clearPhoto(){photoFull=photoThumb="";$("photo").value="";$("pvbox").hidden=true;$("pv").removeAttribute("src");$("camTx").textContent="กดถ่ายรูป / แนบรูปภาพรถ";setAiStatus("")}
+function clearPhoto(){photoFull=photoThumb="";$("photo").value="";$("pvbox").hidden=true;$("pv").removeAttribute("src");$("camTx").textContent="สแกนรถด้วยกล้อง";setAiStatus("")}
 function resetForm(){["plate","brand","brand2","model","color","house","purpose","purpose2","tout"].forEach(i=>$(i).value="");$("brand2").style.display="none";$("purpose2").style.display="none";$("tin").value=loc(Date.now());clearPhoto()}
 resetForm();
 
@@ -91,6 +91,16 @@ async function analyzeVehiclePhoto(base64DataUrl){
     const info=await res.json();
     if(!res.ok)throw new Error(info.error||("HTTP "+res.status));
 
+    applyInfo(info);
+    const found=[info.plate,info.brand,info.model,info.color].filter(Boolean);
+    if(found.length)setAiStatus("✓ อ่านข้อมูลสำเร็จ: "+found.join(" · ")+" (ตรวจสอบและกรอกบ้านเลขที่ได้เลย)","ok");
+    else setAiStatus("⚠ ไม่พบข้อมูลรถชัดเจนในรูป กรุณากรอกข้อมูลเอง","err");
+  }catch(e){
+    setAiStatus("⚠ อ่านข้อมูลจากรูปไม่สำเร็จ ("+(e.message||"ผิดพลาด")+") กรุณากรอกเอง","err");
+  }
+}
+
+function applyInfo(info){
     if(info.type==="รถยนต์"||info.type==="รถจักรยานยนต์"){
       $("type").value=info.type;
       setBrands();
@@ -100,18 +110,71 @@ async function analyzeVehiclePhoto(base64DataUrl){
     if(info.model)$("model").value=info.model.trim();
     if(info.color)$("color").value=info.color.trim();
 
-    const found=[info.plate,info.brand,info.model,info.color].filter(Boolean);
-    if(found.length)setAiStatus("✓ อ่านข้อมูลสำเร็จ: "+found.join(" · ")+" (ตรวจสอบและกรอกบ้านเลขที่ได้เลย)","ok");
-    else setAiStatus("⚠ ไม่พบข้อมูลรถชัดเจนในรูป กรุณากรอกข้อมูลเอง","err");
-  }catch(e){
-    setAiStatus("⚠ อ่านข้อมูลจากรูปไม่สำเร็จ ("+(e.message||"ผิดพลาด")+") กรุณากรอกเอง","err");
+}
+
+// ----- สแกนจากกล้องสด: อ่านจนครบแล้วปิดกล้องเอง -----
+const KEYS=["plate","brand","model","color"],MAX_TRIES=6;
+async function scanCamera(){
+  if(!navigator.onLine||!navigator.mediaDevices?.getUserMedia){$("photo").click();return}
+  const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x)n.textContent=x;return n};
+  const d=el("dialog","scan"),v=el("video"),st=el("p","","กำลังเปิดกล้อง..."),use=el("button","b","ใช้ภาพนี้"),no=el("button","b s","ยกเลิก");
+  v.muted=true;v.playsInline=true;use.type=no.type="button";use.disabled=true;
+  d.append(v,st,use,no);document.body.appendChild(d);d.showModal();
+  let stream,open=true,acc={},shot="",last="",tries=0,fails=0,extra=0;
+  const ctl=new AbortController();
+  const stop=()=>{if(!open)return;open=false;ctl.abort();stream?.getTracks().forEach(t=>t.stop());document.removeEventListener("visibilitychange",hide);d.close();d.remove()};
+  const finish=()=>{
+    if(!open)return;stop();
+    const img=shot||last;if(!img)return;
+    const im=new Image();im.onload=()=>{
+      photoFull=img;photoThumb=shrink(im,120,.5);$("pv").src=photoThumb;$("pvbox").hidden=false;$("camTx").textContent="สแกนใหม่";
+      ["plate","brand","brand2","model","color"].forEach(k=>$(k).value="");$("brand2").style.display="none";
+      applyInfo(acc);
+      const miss=[["plate","ทะเบียน"],["brand","ยี่ห้อ"],["model","รุ่น"],["color","สี"]].filter(([k])=>!acc[k]).map(x=>x[1]);
+      setAiStatus(miss.length?"อ่านไม่ได้: "+miss.join(", ")+" กรุณากรอกเอง":"อ่านข้อมูลครบแล้ว ตรวจสอบและกรอกบ้านเลขที่",miss.length?"err":"ok")};
+    im.src=img};
+  const hide=()=>{if(document.hidden)stop()};
+  document.addEventListener("visibilitychange",hide);
+  no.onclick=stop;d.onclose=stop;use.onclick=finish;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280}}});
+    if(!open){stream.getTracks().forEach(t=>t.stop());return}
+    v.srcObject=stream;await v.play();
+  }catch(e){if(open){stop();setAiStatus("เปิดกล้องไม่ได้ กรุณาอนุญาตกล้อง หรือเลือกรูปจากเครื่อง","err")}return}
+  st.textContent="เล็งให้เห็นป้ายทะเบียนและตัวรถ แล้วถือนิ่งๆ";
+  await new Promise(r=>setTimeout(r,1500));
+  while(open&&tries<MAX_TRIES){
+    tries++;
+    const frame=shrink(Object.assign(v,{width:v.videoWidth,height:v.videoHeight}),1024,.75);
+    last=frame;use.disabled=false;
+    try{
+      const res=await fetch(OCR_WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({imageBase64:frame.split(",")[1]}),signal:ctl.signal});
+      const info=await res.json();
+      if(!res.ok)throw new Error(info.error||("HTTP "+res.status));
+      if(!open)return;
+      fails=0;
+      if(info.plate&&acc.plate&&info.plate.trim()!==acc.plate.trim()){acc={};extra=0}
+      if(info.plate)shot=frame;
+      ["type",...KEYS].forEach(k=>{if(info[k])acc[k]=info[k]});
+      const got=KEYS.filter(k=>acc[k]).map(k=>acc[k]);
+      st.textContent="รอบที่ "+tries+"/"+MAX_TRIES+(got.length?" อ่านได้: "+got.join(" · "):" ยังอ่านไม่ได้ ลองขยับเข้าใกล้");
+      if(KEYS.every(k=>acc[k]))break;
+      if(acc.plate&&acc.brand&&acc.color&&++extra>2)break;
+    }catch(e){
+      if(!open)return;
+      st.textContent="อ่านไม่สำเร็จ กำลังลองใหม่";
+      if(++fails>=3)break;
+    }
+    await new Promise(r=>setTimeout(r,800));
   }
+  finish();
 }
 
 // ----- รูปภาพ: ปุ่มกล้อง, เก็บรูปเต็มแยก collection, รูปย่อเก็บในรายการ -----
 function shrink(img,max,q){const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");
   c.width=Math.max(1,Math.round(img.width*s));c.height=Math.max(1,Math.round(img.height*s));c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q)}
-$("camBtn").onclick=()=>$("photo").click();
+$("camBtn").onclick=scanCamera;
+$("pick").onclick=()=>$("photo").click();
 $("pvx").onclick=clearPhoto;
 $("reScan").onclick=()=>{if(photoFull)analyzeVehiclePhoto(photoFull)};
 $("photo").onchange=e=>{
