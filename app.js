@@ -143,6 +143,10 @@ async function showPhoto(r){
 $("ov").onclick=()=>{$("ov").classList.remove("on");$("ovimg").removeAttribute("src")};
 
 // ----- บันทึกข้อมูล -----
+function done(title,plate){
+  const d=document.createElement("dialog"),h=document.createElement("b"),p=document.createElement("span"),f=document.createElement("form"),k=document.createElement("button");
+  d.className="done";h.textContent=title;p.className="plate";p.textContent=plate;f.method="dialog";k.className="b";k.textContent="ตกลง";
+  f.appendChild(k);d.append(h,p,f);d.onclose=()=>d.remove();document.body.appendChild(d);d.showModal()}
 $("save").onclick=async()=>{
   if(saving)return;
   const plate=$("plate").value.trim(),sfx=$("house").value.trim().replace(/^429\s*\/\s*/,""),house=sfx?"429/"+sfx:"";
@@ -161,7 +165,7 @@ $("save").onclick=async()=>{
       model:$("model").value.trim(),color:$("color").value.trim(),house,purpose,timeIn:tin.toISOString(),timeOut:tout?tout.toISOString():"",
       hasPhoto:!!photoFull,thumb:photoThumb,overstayReason:"",createdAt:Date.now()});
     if(photoFull)b.set(doc(fdb,"photos",id),{data:photoFull});
-    await b.commit();
+    await b.commit();done("บันทึกรถเข้าสำเร็จ",plate);
     resetForm();setMsg("✓ บันทึกแล้ว");setTimeout(()=>{if($("msg").textContent==="✓ บันทึกแล้ว")setMsg("")},3000)
   }catch(e){setMsg("บันทึกไม่สำเร็จ: "+(e.code==="permission-denied"?"ไม่มีสิทธิ์ (ตรวจสอบ Rules ใน Firebase)":(e.message||e)))}
   finally{saving=false;$("save").disabled=false}};
@@ -186,7 +190,7 @@ function renderOpen(){
     const tr=document.createElement("tr");if(over(r))tr.className="over";
     const ca=document.createElement("td"),b=document.createElement("button");ca.className="act";b.className="b exit sm";b.textContent="✔ บันทึกออก";
     b.onclick=async()=>{if(!navigator.onLine){alert("ไม่มีอินเทอร์เน็ต กรุณาเชื่อมต่อก่อนบันทึกออก");return}b.disabled=true;b.textContent="...";
-      try{await updateDoc(doc(col,r.id),{timeOut:new Date().toISOString()})}
+      try{await updateDoc(doc(col,r.id),{timeOut:new Date().toISOString()});done("บันทึกรถออกสำเร็จ",r.plate)}
       catch(e){alert("บันทึกออกไม่สำเร็จ ลองใหม่อีกครั้ง");b.disabled=false;b.textContent="✔ บันทึกออก"}};
     ca.appendChild(b);tr.appendChild(ca);
     td(tr,r.plate,"plate","ทะเบียน");td(tr,[r.type,r.brand,r.model,r.color].filter(Boolean).join(" "),"","รถ");td(tr,r.house,"","บ้านเลขที่");td(tr,r.purpose||"","","เรื่อง");
