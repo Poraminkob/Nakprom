@@ -71,6 +71,25 @@ function applyBrand(rawBrand){
   else{$("brand").value="อื่นๆ";$("brand2").style.display="block";$("brand2").value=rawBrand}
 }
 
+const normPlate=s=>(s||"").replace(/\s+/g,"").replace(/กรุงเทพมหานคร$/u,"").trim();
+const KEYS=["plate","brand","model","color"],MAX_TRIES=6;
+
+async function postOcr(base64DataUrl,signal){
+  const raw=(base64DataUrl||"").includes(",")?base64DataUrl.split(",")[1]:(base64DataUrl||"");
+  if(!raw)throw new Error("ไม่พบข้อมูลรูปภาพ");
+  const res=await fetch(OCR_WORKER_URL,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({imageBase64:raw}),
+    signal
+  });
+  const text=await res.text();
+  let info={};
+  try{info=JSON.parse(text)}catch(_){throw new Error(text||("HTTP "+res.status))}
+  if(!res.ok)throw new Error(info.error||("HTTP "+res.status));
+  return info;
+}
+
 async function analyzeVehiclePhoto(base64DataUrl){
   if(!OCR_WORKER_URL||OCR_WORKER_URL.includes("YOUR-SUBDOMAIN")){
     setAiStatus("⚠ ยังไม่ได้ตั้งค่า OCR_WORKER_URL ในโค้ด (กรอกข้อมูลรถเองได้)","err");
@@ -82,15 +101,7 @@ async function analyzeVehiclePhoto(base64DataUrl){
   }
   setAiStatus("✨ กำลังอ่านทะเบียน ยี่ห้อ รุ่น และสีจากรูปภาพ...");
   try{
-    const imageBase64=base64DataUrl.split(",")[1];
-    const res=await fetch(OCR_WORKER_URL,{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({imageBase64})
-    });
-    const info=await res.json();
-    if(!res.ok)throw new Error(info.error||("HTTP "+res.status));
-
+    const info=await postOcr(base64DataUrl);
     applyInfo(info);
     const found=[info.plate,info.brand,info.model,info.color].filter(Boolean);
     if(found.length)setAiStatus("✓ อ่านข้อมูลสำเร็จ: "+found.join(" · ")+" (ตรวจสอบและกรอกบ้านเลขที่ได้เลย)","ok");
@@ -101,55 +112,67 @@ async function analyzeVehiclePhoto(base64DataUrl){
 }
 
 function applyInfo(info){
-    if(info.type==="รถยนต์"||info.type==="รถจักรยานยนต์"){
-      $("type").value=info.type;
-      setBrands();
-    }
-    if(info.plate)$("plate").value=info.plate.trim();
-    if(info.brand)applyBrand(info.brand);
-    if(info.model)$("model").value=info.model.trim();
-    if(info.color)$("color").value=info.color.trim();
-
+  if(!info)return;
+  if(info.type==="รถยนต์"||info.type==="รถจักรยานยนต์"){
+    $("type").value=info.type;
+    setBrands();
+  }
+  if(info.plate)$("plate").value=info.plate.trim();
+  if(info.brand)applyBrand(info.brand);
+  if(info.model)$("model").value=info.model.trim();
+  if(info.color)$("color").value=info.color.trim();
 }
 
 // ----- สแกนจากกล้องสด: อ่านจนครบแล้วปิดกล้องเอง -----
-const KEYS=["plate","brand","model","color"],MAX_TRIES=6;
-// ถ่าย 3 เฟรมติดกัน เลือกเฟรมที่คมที่สุด
 async function sharpest(v){
   const t=document.createElement("canvas"),g=t.getContext("2d",{willReadFrequently:true});t.width=160;t.height=90;
   let best,top=-1;
   for(let n=0;n<3;n++){
-    const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
+    const c=document.createElement("canvas");c.width=v.videoWidth||1280;c.height=v.videoHeight||720;c.getContext("2d").drawImage(v,0,0);
     g.drawImage(c,0,0,160,90);const p=g.getImageData(0,0,160,90).data;
     let score=0;for(let i=4;i<p.length;i+=4)score+=Math.abs(p[i+1]-p[i-3]);
     if(score>top){top=score;best=c}
     await new Promise(r=>setTimeout(r,100));
   }
-  const k=Math.min(1,1280/best.width),o=document.createElement("canvas");o.width=best.width*k;o.height=best.height*k;
+  const k=Math.min(1,1280/best.width),o=document.createElement("canvas");o.width=Math.max(1,Math.round(best.width*k));o.height=Math.max(1,Math.round(best.height*k));
   o.getContext("2d").drawImage(best,0,0,o.width,o.height);return o.toDataURL("image/jpeg",.85);
 }
+
 async function scanCamera(){
   if(!navigator.onLine||!navigator.mediaDevices?.getUserMedia){$("photo").setAttribute("capture","environment");$("photo").click();return}
   const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x)n.textContent=x;return n};
   const d=el("dialog","scan"),v=el("video"),st=el("p","","กำลังเปิดกล้อง..."),use=el("button","b","ใช้ภาพนี้"),no=el("button","b s","ยกเลิก");
   v.muted=true;v.playsInline=true;use.type=no.type="button";use.disabled=true;
   d.append(v,st,use,no);document.body.appendChild(d);d.showModal();
-  let stream,open=true,acc={},shot="",last="",tries=0,fails=0,extra=0;
+  let stream,open=true,acc={},shot="",last="",lastErr="",tries=0,fails=0,extra=0,usedManual=false;
   const ctl=new AbortController();
   const stop=()=>{if(!open)return;open=false;ctl.abort();stream?.getTracks().forEach(t=>t.stop());document.removeEventListener("visibilitychange",hide);d.close();d.remove()};
-  const finish=()=>{
+  const finish=async()=>{
     if(!open)return;stop();
     const img=shot||last;if(!img)return;
-    const im=new Image();im.onload=()=>{
+    const im=new Image();im.onload=async()=>{
       photoFull=shrink(im,1024,.75);photoThumb=shrink(im,120,.5);$("pv").src=photoThumb;$("pvbox").hidden=false;$("camTx").textContent="สแกนใหม่";
       ["plate","brand","brand2","model","color"].forEach(k=>$(k).value="");$("brand2").style.display="none";
       applyInfo(acc);
+      const hasAny=KEYS.some(k=>acc[k]);
+      if(!hasAny&&!usedManual){
+        await analyzeVehiclePhoto(photoFull);
+        return;
+      }
       const miss=[["plate","ทะเบียน"],["brand","ยี่ห้อ"],["model","รุ่น"],["color","สี"]].filter(([k])=>!acc[k]).map(x=>x[1]);
-      setAiStatus(miss.length?"อ่านไม่ได้: "+miss.join(", ")+" กรุณากรอกเอง":"อ่านข้อมูลครบแล้ว ตรวจสอบและกรอกบ้านเลขที่",miss.length?"err":"ok")};
-    im.src=img};
+      if(miss.length){
+        const suffix=lastErr?" ("+lastErr+")":"";
+        setAiStatus("อ่านไม่ได้: "+miss.join(", ")+suffix+" กรุณากรอกเอง","err");
+      }else{
+        setAiStatus("อ่านข้อมูลครบแล้ว ตรวจสอบและกรอกบ้านเลขที่","ok");
+      }
+    };
+    im.src=img;
+  };
   const hide=()=>{if(document.hidden)stop()};
   document.addEventListener("visibilitychange",hide);
-  no.onclick=stop;d.onclose=stop;use.onclick=finish;
+  no.onclick=stop;d.onclose=stop;
+  use.onclick=()=>{usedManual=true;finish()};
   try{
     stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}}});
     if(!open){stream.getTracks().forEach(t=>t.stop());return}
@@ -163,12 +186,11 @@ async function scanCamera(){
     if(!open)return;
     last=frame;use.disabled=false;
     try{
-      const res=await fetch(OCR_WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({imageBase64:frame.split(",")[1]}),signal:ctl.signal});
-      const info=await res.json();
-      if(!res.ok)throw new Error(info.error||("HTTP "+res.status));
+      const info=await postOcr(frame,ctl.signal);
       if(!open)return;
-      fails=0;
-      if(info.plate&&acc.plate&&info.plate.trim()!==acc.plate.trim()){acc={};extra=0}
+      fails=0;lastErr="";
+      const pNow=normPlate(info.plate),pAcc=normPlate(acc.plate);
+      if(pNow&&pAcc&&pNow!==pAcc&&!pNow.includes(pAcc)&&!pAcc.includes(pNow)){acc={};extra=0}
       if(info.plate)shot=frame;
       ["type",...KEYS].forEach(k=>{if(info[k])acc[k]=info[k]});
       const got=KEYS.filter(k=>acc[k]).map(k=>acc[k]);
@@ -177,12 +199,13 @@ async function scanCamera(){
       if(acc.plate&&acc.brand&&acc.color&&++extra>1)break;
     }catch(e){
       if(!open)return;
-      st.textContent="อ่านไม่สำเร็จ กำลังลองใหม่";
+      lastErr=e.message||"ผิดพลาด";
+      st.textContent="อ่านไม่สำเร็จ ("+lastErr+") กำลังลองใหม่";
       if(++fails>=3)break;
     }
     await new Promise(r=>setTimeout(r,150));
   }
-  finish();
+  await finish();
 }
 
 // ----- รูปภาพ: ปุ่มกล้อง, เก็บรูปเต็มแยก collection, รูปย่อเก็บในรายการ -----
